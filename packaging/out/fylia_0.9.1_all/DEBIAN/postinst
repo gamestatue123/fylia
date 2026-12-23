@@ -1,0 +1,5 @@
+#!/bin/sh
+pkill -f 'python3? -m fylia' 2>/dev/null || true
+command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t /usr/share/icons/hicolor 2>/dev/null || true
+[ "$1" = configure ] && PYTHONPATH=/usr/lib/fylia python3 -m fylia --configure-system >/dev/null 2>&1 || true
+exit 0

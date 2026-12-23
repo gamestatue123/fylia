@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 VER=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' desktop/fylia/__init__.py)
 OUT=packaging/out; PKG=$OUT/fylia_${VER}_all
 rm -rf "$PKG"; mkdir -p "$PKG/DEBIAN" "$PKG/usr/lib/fylia" "$PKG/usr/bin" "$PKG/usr/share/applications" \
-  "$PKG/usr/share/icons/hicolor/scalable/apps" "$PKG/usr/share/icons/hicolor/256x256/apps" "$PKG/etc/xdg/autostart"
+  "$PKG/usr/share/icons/hicolor/scalable/apps" "$PKG/usr/share/icons/hicolor/256x256/apps" "$PKG/etc/xdg/autostart" "$PKG/usr/share/nemo/actions" "$PKG/usr/share/kio/servicemenus"
 cp -r desktop/fylia "$PKG/usr/lib/fylia/"
 cp desktop/icon.svg desktop/icon.png "$PKG/usr/lib/fylia/"
 [ -f android/out/Fylia.apk ] && cp android/out/Fylia.apk "$PKG/usr/lib/fylia/Fylia.apk"
@@ -24,6 +24,29 @@ StartupWMClass=Fylia
 Terminal=false
 Categories=Utility;Network;
 DESK
+cat > "$PKG/usr/share/nemo/actions/fylia-send.nemo_action" <<NEMO
+[Nemo Action]
+Name=Send to Fylia (phone)
+Comment=Send the selected files to your phone
+Exec=fylia --send %F
+Icon-Name=fylia
+Selection=NotNone
+Extensions=any;
+Quote=double
+NEMO
+cat > "$PKG/usr/share/kio/servicemenus/fylia-send.desktop" <<KDE
+[Desktop Entry]
+Type=Service
+MimeType=all/all;
+Actions=fyliaSend
+X-KDE-Submenu=Fylia
+
+[Desktop Action fyliaSend]
+Name=Send to phone
+Icon=fylia
+Exec=fylia --send %F
+KDE
+chmod 755 "$PKG/usr/share/kio/servicemenus/fylia-send.desktop"
 cat > "$PKG/etc/xdg/autostart/fylia.desktop" <<DESK
 [Desktop Entry]
 Type=Application

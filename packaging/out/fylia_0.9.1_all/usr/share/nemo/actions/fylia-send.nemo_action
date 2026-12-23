@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=Send to Fylia (phone)
+Comment=Send the selected files to your phone
+Exec=fylia --send %F
+Icon-Name=fylia
+Selection=NotNone
+Extensions=any;
+Quote=double

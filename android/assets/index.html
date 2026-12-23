@@ -464,17 +464,17 @@ $('#camTurn').onclick=()=>native('camTurn');
 let mirroring=false;$('#mirrorBtn').onclick=()=>native(mirroring?'mirrorStop':'mirrorStart');
 
 // ---- computer sound on this phone
-let AU={on:false,priority:'phone'};
+let AU={on:false,priority:(()=>{try{return localStorage.getItem('fylia.prio')||'phone'}catch(e){return 'phone'}})()};
 const prioNote={phone:'Phone first: calls and phone music win, then the computer comes back.',computer:'Computer first: phone media pauses while the computer plays, then continues.',mix:'Mix: everything plays together.'};
 function auUI(){$('#aucard').classList.toggle('playing',!!AU.playing);$('#auLive').textContent=!AU.on?'Off':AU.playing?'Computer is playing':'Computer is quiet';segs();$('#auSw').classList.toggle('on',!!AU.on);all('#auSeg button').forEach(b=>b.classList.toggle('on',b.dataset.prio===AU.priority));
   $('#auNote').textContent=AU.problem||prioNote[AU.priority]||'';$('#auSub').textContent=AU.on?'On. Your computer is silent, this phone plays it.':'Hear your computer through this phone and its headphones'}
 function auSend(on){native('audioPriority',{mode:AU.priority});send('audio_req',{on,priority:AU.priority})}
 $('#auSw').onclick=()=>{buzz();AU.on=!AU.on;auUI();auSend(AU.on)};
-all('#auSeg button').forEach(b=>b.onclick=()=>{AU.priority=b.dataset.prio;auUI();if(AU.on)auSend(true);else native('audioPriority',{mode:AU.priority})});
+all('#auSeg button').forEach(b=>b.onclick=()=>{AU.priority=b.dataset.prio;try{localStorage.setItem('fylia.prio',AU.priority)}catch(e){};auUI();if(AU.on)auSend(true);else native('audioPriority',{mode:AU.priority})});
 
 window.fylia=m=>{
   if(m.t==='audio_active'){AU.playing=!!m.on;auUI();return}
-  if(m.t==='audio_state'){AU={...AU,...m,priority:m.priority||AU.priority};native('audioPriority',{mode:AU.priority});auUI();if(m.problem)toast(m.problem);return}
+  if(m.t==='audio_state'){const keep=AU.priority;AU={...AU,...m,priority:keep};auUI();if(m.problem)toast(m.problem);return}
   if(m.t==='state'){
     connected=m.connected;document.body.classList.toggle('live',m.connected);
     $('#tag').textContent=m.connected?'Connected':m.paired?'Searching':'Offline';
@@ -496,5 +496,5 @@ window.fylia=m=>{
   }else if(m.t==='progress'){const b=$('#bar');b.classList.add('show');b.firstChild.style.transform=`scaleX(${m.size>0?Math.min(1,m.done/m.size):.5})`;if(m.size>0&&m.done>=m.size)setTimeout(()=>b.classList.remove('show'),900)}
 };
 all('.paired').forEach(e=>e.classList.add('hide'));
-$('#viz').append(...Array.from({length:40},()=>document.createElement('i')));auUI();applyPZ();pzUI();
+$('#viz').append(...Array.from({length:40},()=>document.createElement('i')));auUI();native('audioPriority',{mode:AU.priority});applyPZ();pzUI();
 </script></body></html>

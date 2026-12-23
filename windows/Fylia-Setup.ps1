@@ -11,7 +11,7 @@ if (-not (Test-Path (Join-Path $script:Src 'fylia'))) {
   if (-not $Silent) { try { Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show("Run Install-Fylia.cmd from the unzipped Fylia folder.", "Fylia Setup") } catch { } }
   exit 1
 }
-$script:Version = '0.9.0'
+$script:Version = '0.9.1'
 try { $m = Select-String -Path (Join-Path $script:Src 'fylia\__init__.py') -Pattern '__version__\s*=\s*"([^"]+)"'; if ($m) { $script:Version = $m.Matches[0].Groups[1].Value } } catch { }
 if (-not $Dir) { $Dir = Join-Path $env:LOCALAPPDATA 'Programs\Fylia' }
 $script:ui = -not $Silent

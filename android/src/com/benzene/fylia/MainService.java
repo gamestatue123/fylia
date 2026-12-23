@@ -344,12 +344,12 @@ public class MainService extends Service {
             if (loud(body)) lastLoud = nowMs;
             if (nowMs - lastLoud > 1500) return;                // the computer is silent: stop playing, so the phone is free for its own sound
             if (mode.equals("phone") && phoneBusy()) return;    // phone first: calls and phone music win, the computer's sound waits
+            if (mode.equals("computer") && nowMs - lastPause > 1000) { lastPause = nowMs; pausePhoneMedia(); }   // keep phone music paused while the computer plays
             audioOut.write(body, h.optInt("rate", 48000), h.optInt("ch", 2), mode.equals("computer"));
         } else if (t.equals("audio_active")) {
             if (audioMode().equals("computer")) { if (h.optBoolean("on")) pausePhoneMedia(); else resumePhoneMedia(); }
             MainActivity.push(h);
         } else if (t.equals("audio_state")) {
-            if (!h.optString("priority", "").isEmpty()) setAudioMode(h.optString("priority"));
             if (!h.optBoolean("on")) resumePhoneMedia();
             if (!h.optBoolean("on") && audioOut != null) audioOut.stop();
             MainActivity.push(h);
@@ -640,13 +640,30 @@ public class MainService extends Service {
 
     // "Computer first": while the computer is making sound, pause what the phone is playing, and bring it back after
     private final java.util.ArrayList<MediaController> pausedByUs = new java.util.ArrayList<MediaController>();
+    private long lastPause;
+    private boolean pausedByKey;
+    private void mediaKey(int code) {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code));
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
+        } catch (Exception ignored) { }
+    }
     private void pausePhoneMedia() {
+        boolean did = false;
         for (MediaController c : sessions()) {
             PlaybackState p = c.getPlaybackState();
             if (p != null && p.getState() == PlaybackState.STATE_PLAYING) {
                 c.getTransportControls().pause();
                 if (!pausedByUs.contains(c)) pausedByUs.add(c);
+                did = true;
             }
+        }
+        // Without notification access we cannot see the phone's players, so press the pause key if music is playing that is not ours
+        if (!did && !pausedByKey && (audioOut == null || !audioOut.playing())) {
+            try {
+                if (((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).isMusicActive()) { mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE); pausedByKey = true; }
+            } catch (Exception ignored) { }
         }
     }
     private void resumePhoneMedia() {
@@ -654,6 +671,7 @@ public class MainService extends Service {
             try { c.getTransportControls().play(); } catch (Exception ignored) { }
         }
         pausedByUs.clear();
+        if (pausedByKey) { pausedByKey = false; mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY); }
     }
 
     private void mediaCommand(String cmd) {

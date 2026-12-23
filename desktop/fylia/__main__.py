@@ -97,13 +97,60 @@ def stop_running(url):
         time.sleep(0.25)
     return False
 
+def send_files(paths):
+    """Right-click > Send to Fylia: copy the files into the send folder; the running service sends them to the phone."""
+    import shutil, subprocess
+    from pathlib import Path
+    box = Path.home() / "Fylia Send"
+    box.mkdir(parents=True, exist_ok=True)
+    n, bad = 0, 0
+    for raw in paths:
+        src = Path(raw)
+        try:
+            name = src.name or "folder"
+            dst = box / name
+            k = 1
+            while dst.exists() or (box / (dst.name + ".part")).exists():
+                dst = box / f"{src.stem} ({k}){src.suffix}"
+                k += 1
+            part = box / (dst.name + ".part")          # the service ignores .part files until the copy is done
+            if src.is_dir():
+                shutil.make_archive(str(box / (dst.name + ".tmp")), "zip", str(src))
+                done = Path(str(box / (dst.name + ".tmp")) + ".zip")
+                done.rename(box / (dst.name + ".zip"))
+            else:
+                shutil.copyfile(src, part)
+                part.rename(dst)
+            n += 1
+        except OSError:
+            bad += 1
+    url, _ = running()
+    if not url:                                          # not running: start it quietly so the files still go when the phone connects
+        try:
+            subprocess.Popen([sys.executable, "-m", "fylia", "--background"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError:
+            pass
+    text = f"{n} file{'s' if n != 1 else ''} on the way to your phone" if n else "Nothing was sent"
+    if bad:
+        text += f" ({bad} could not be read)"
+    if shutil.which("notify-send"):
+        subprocess.run(["notify-send", "-i", "fylia", "Fylia", text], check=False)
+    print(text)
+    return 0 if n else 1
+
+
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "--send":
+        return send_files(argv[1:])
     ap = argparse.ArgumentParser(prog="fylia", description=f"Fylia {__version__} by Benzene Studios")
     ap.add_argument("--background", action="store_true", help="start the service without opening a window")
     ap.add_argument("--quit", action="store_true", help="stop Fylia")
     ap.add_argument("--doctor", action="store_true", help="show what works and what needs setup")
     ap.add_argument("--setup", action="store_true", help="install what is missing (asks for your password once)")
     ap.add_argument("--configure-system", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--send", nargs="+", metavar="FILE", help="send files to the phone")
     ap.add_argument("--version", action="version", version=__version__)
     args = ap.parse_args(argv)
 

@@ -1,3 +1,10 @@
+# Fylia 0.9.1
+
+- **Camera:** the virtual camera refused the picture ("Could not write header, invalid argument"). Fylia now always sends a fixed 1280x720 frame with even sizes, fits portrait and rotated pictures with black bars, probes the stream properly, and falls back to a second pixel format if the driver rejects the first.
+- **Right-click > Send to Fylia** in Nemo (Mint), Nautilus and Dolphin, plus `fylia --send FILE...`. Folders are zipped first.
+- **Phone remembers its settings.** The app's storage was switched off, so every setting reset on close.
+- **Computer first** now pauses phone music even without notification access (media key fallback), keeps pausing while the computer plays, and the computer can no longer overwrite the phone's priority choice.
+
 # Fylia 0.9.0
 
 - **New design on phone and computer.** Inter font, a floating navigation bar, a hero showing your laptop and phone linked, a bento-style Home, gradient cards, sliding selectors and a live sound visualizer. Every personalisation option from 0.8 is kept.

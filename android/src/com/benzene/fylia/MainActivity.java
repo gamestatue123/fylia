@@ -29,6 +29,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xff050506);
         web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);   // without this the app forgets every setting when it closes
         web.getSettings().setAllowFileAccess(false);  // assets still load
         web.setWebChromeClient(new WebChromeClient());  // without it confirm() is silently false
         web.setWebViewClient(new WebViewClient() {

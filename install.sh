@@ -74,6 +74,37 @@ command -v update-desktop-database >/dev/null && update-desktop-database -q "$HO
 mkdir -p "$HOME/Fylia Send" "$HOME/.config/gtk-3.0"
 BM="file://$HOME/Fylia%20Send"
 grep -qsF "$BM" "$HOME/.config/gtk-3.0/bookmarks" || echo "$BM Send to phone" >> "$HOME/.config/gtk-3.0/bookmarks"
+# Right-click > Send to Fylia in Nemo (Mint), Nautilus (Ubuntu) and Dolphin (KDE)
+FY="$HOME/.local/bin/fylia"
+mkdir -p "$HOME/.local/share/nemo/actions" "$HOME/.local/share/nautilus/scripts" "$HOME/.local/share/kio/servicemenus"
+cat > "$HOME/.local/share/nemo/actions/fylia-send.nemo_action" <<NEMO
+[Nemo Action]
+Name=Send to Fylia (phone)
+Comment=Send the selected files to your phone
+Exec="$FY" --send %F
+Icon-Name=fylia
+Selection=NotNone
+Extensions=any;
+Quote=double
+NEMO
+cat > "$HOME/.local/share/nautilus/scripts/Send to Fylia" <<NAUT
+#!/bin/sh
+exec "$FY" --send "\$@"
+NAUT
+chmod +x "$HOME/.local/share/nautilus/scripts/Send to Fylia"
+cat > "$HOME/.local/share/kio/servicemenus/fylia-send.desktop" <<KDE
+[Desktop Entry]
+Type=Service
+MimeType=all/all;
+Actions=fyliaSend
+X-KDE-Submenu=Fylia
+
+[Desktop Action fyliaSend]
+Name=Send to phone
+Icon=fylia
+Exec="$FY" --send %F
+KDE
+chmod +x "$HOME/.local/share/kio/servicemenus/fylia-send.desktop"
 # Open the ports the phone needs when a firewall is active (skipped quietly when there is none)
 if command -v ufw >/dev/null && $SUDO ufw status 2>/dev/null | grep -q "Status: active"; then
   $SUDO ufw allow 47801/tcp >/dev/null 2>&1; $SUDO ufw allow 47802/udp >/dev/null 2>&1; $SUDO ufw allow 47803/tcp >/dev/null 2>&1

@@ -138,6 +138,8 @@ def level(pcm):
 ROTATE = {0: None, 90: "transpose=1", 180: "hflip,vflip", 270: "transpose=2"}
 
 class VirtualCam:
+    FORMATS = ("yuyv422", "yuv420p")     # if the driver rejects the first, the next start tries the second
+    fmt_i = 0
     latest, writer, err, last_error = None, None, "", ""
     cv = threading.Condition()
     def __init__(self):
@@ -223,11 +225,17 @@ class VirtualCam:
             if self.proc is None or self.proc.poll() is not None or rot != self.rot:
                 if self.proc is not None and self.proc.poll() is not None:
                     self.last_error = self.err.strip()[-300:] or "ffmpeg stopped (exit %s)" % self.proc.returncode
+                    self.fmt_i += 1
                 self._stop()
                 self.device, self.rot, self.err = self.find_device(), rot, ""
-                cmd = ["nice", "-n", "5", "ffmpeg", "-loglevel", "error", "-fflags", "nobuffer", "-probesize", "32768", "-analyzeduration", "0",
-                       "-use_wallclock_as_timestamps", "1", "-f", "image2pipe", "-c:v", "mjpeg", "-i", "-"] + \
-                      (["-vf", ROTATE[rot]] if ROTATE.get(rot) else []) + ["-pix_fmt", "yuyv422", "-f", "v4l2", self.device]
+                # Fixed 1280x720 output with even sizes: the virtual camera refuses odd or changing sizes ("Could not write header").
+                # The picture is fitted inside with black bars, so portrait, landscape and rotated frames all work.
+                fit = "scale=1280:720:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1"
+                vf = ((ROTATE[rot] + ",") if ROTATE.get(rot) else "") + fit
+                fmt = self.FORMATS[self.fmt_i % len(self.FORMATS)]
+                cmd = ["nice", "-n", "5", "ffmpeg", "-loglevel", "error", "-fflags", "nobuffer", "-probesize", "1000000", "-analyzeduration", "500000",
+                       "-use_wallclock_as_timestamps", "1", "-f", "image2pipe", "-c:v", "mjpeg", "-i", "-",
+                       "-vf", vf, "-pix_fmt", fmt, "-f", "v4l2", self.device]
                 try:
                     self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
                 except OSError as e:

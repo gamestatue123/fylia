@@ -1,0 +1,16 @@
+Package: fylia
+Version: 0.9.1
+Architecture: all
+Maintainer: Benzene Studios <harsh@benzenestudio.com>
+Installed-Size: 1308
+Depends: python3 (>= 3.9)
+Recommends: python3-gi, gstreamer1.0-pipewire, v4l2loopback-dkms, v4l2loopback-utils, python3-pil, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 | gir1.2-webkit2-4.0, python3-pil, xclip, wl-clipboard, xdotool, playerctl, libnotify-bin, pulseaudio-utils, bluez, gstreamer1.0-tools, gstreamer1.0-plugins-good, gstreamer1.0-plugins-base, ffmpeg
+Suggests: python3-cryptography
+Section: utils
+Priority: optional
+Homepage: https://www.benzenestudio.com
+Description: Your phone and computer as one
+ Fylia links an Android phone and this computer over your own network:
+ files, clipboard, notifications, screen sharing, phone as microphone and
+ webcam, headphone handover, and everyday helpers like focus timers and
+ reminders. Nothing leaves your network.
