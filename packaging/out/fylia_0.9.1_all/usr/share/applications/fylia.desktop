@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Fylia
-Comment=Your phone and computer as one, by Benzene Studios
-Exec=fylia
-Icon=fylia
-StartupWMClass=Fylia
-Terminal=false
-Categories=Utility;Network;
