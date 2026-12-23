@@ -1,0 +1,80 @@
+# Fylia 0.9.0
+
+- **New design on phone and computer.** Inter font, a floating navigation bar, a hero showing your laptop and phone linked, a bento-style Home, gradient cards, sliding selectors and a live sound visualizer. Every personalisation option from 0.8 is kept.
+- **Webcam fix.** The phone's camera frames no longer go through the same thread as everything else, so a slow or stuck video encoder can't freeze the link. The preview is now a stream of fresh still frames, so it moves in the app window. If the camera still fails, the exact ffmpeg error is shown under the camera switch.
+- **Audio priority fix.** Computer sound is dropped after 1.5 s of silence so the phone becomes free again, "computer first" no longer silences the PC when a phone app grabs focus, and "phone first" also detects phone music. The Home card shows live whether the computer is playing.
+- Needs notification access on the phone to detect and pause phone media.
+- Not verified on real hardware: everything on a real phone, the webcam driver, Windows, Wayland capture.
+
+# Fylia 0.6.0
+
+- **Windows setup wizard** (Install-Fylia.cmd): welcome, options, progress and finish pages; installs Python if missing, makes shortcuts, opens the firewall once for your phone, and registers Fylia in Settings > Apps with an uninstaller. Falls back to the plain installer if the window cannot open. Written but not yet run on a real Windows PC.
+
+- **Screen view rebuilt for touch.** Opens full screen and sideways. Nothing covers the picture: the controls hide after a few seconds and come back with the round button. Big buttons: Keys (on-screen keyboard plus Esc, Tab, arrows), Touch or Pad mode, Drag, Right click, Fit, Rotate. Pinch to zoom and pan. Tap clicks, hold right-clicks, drag scrolls (or drags things when Drag is on).
+- **Computer sound on the phone.** Keep the headphones connected to the phone and hear the computer through them. Fylia streams the computer's sound to the phone, with no Bluetooth switching and no waiting. Priority: phone first (calls and phone music win, then the computer returns), computer first, or mix. Linux computers for now.
+- **Lock button fixed.** Uses the desktop's own screensaver (Cinnamon, MATE, GNOME, XFCE, KDE), checks that the screen really locked, and says so if it did not.
+- **Webcam diagnosis.** If other apps cannot see "Fylia Camera", Setup now says exactly why (driver missing, kernel headers missing, Secure Boot, not loaded) and installs the kernel headers the driver needs.
+- **Lower CPU.** A still screen is no longer compressed or sent, and is checked less and less often. Calm design with no endless animations.
+- **New look** on the phone and the computer: flat, quiet, bigger touch targets.
+- Phone fix: "Check again" on headphones no longer errors.
+- Not verified on real hardware: the phone side of computer sound (Android AudioTrack), drag, on-screen keyboard, Bluetooth switching, webcam driver, Windows.
+
+# Fylia 0.5.2
+
+- **Old version kept running.** If an older Fylia (0.4) was still running, opening the new one just showed the old one, so none of the fixes appeared. The new app now detects an older running copy, shuts it down and starts itself. The installers also stop old copies before copying files.
+- **Headphones rebuilt.** Fylia now knows where your headphones are (this computer, your phone, or neither) on both the phone and the computer, lists what is missing (tools, paired with the computer, paired with the phone) and says in one sentence what to do next. One button moves them; if the phone refuses, they return to the computer.
+- Phone reports its Bluetooth audio devices live, so the state updates when you connect or disconnect.
+- Window fix: the app window opens as its own app with its own taskbar entry.
+- Not verified on real hardware: phone-side Bluetooth connect on Android (uses hidden APIs, best effort), Wayland video frames, virtual webcam, Windows.
+
+# Fylia 0.5.1
+
+Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayland session (headless, real portal and PipeWire):
+- **Screen share helper crashed** asking the portal for a cursor mode it did not offer, and died without a message. It now reads what the portal offers, falls back sensibly and reports any error in words.
+- **GStreamer PipeWire plugin was never installed** by the installers, which Wayland screen share needs. It is now installed by `install.sh` and recommended by the `.deb`.
+- **Problems were invisible from the phone.** Mic, webcam and screen-share failures now show on the phone and start the fix on the computer automatically (one password window, once per 5 minutes per feature).
+- `fylia --setup` finishes everything in one go (called at the end of `install.sh`); the `.deb` configures typing and the virtual camera itself.
+- Setup page: **Copy report** button.
+- Verified on that session: the virtual microphone appears as an input device in PipeWire.
+- Still not verified: video frames over the Wayland portal (no GPU or session manager in the test rig), the permission dialog click, the virtual webcam (needs a kernel module), anything on a phone or Windows.
+
+# Fylia 0.5.0
+
+## 0.8.0
+- Redesigned from scratch, phone and computer: one calm design system, far fewer elements, no Life section.
+- Settings are now deep: six themes (Auto, Dark, Black, Midnight, Graphite, Light), ten accent colours plus any custom colour, background style, corner roundness, card style, text size, four fonts, spacing, motion, sidebar style, greeting name, and show, hide and reorder on Home. Copy and paste your settings between devices.
+- Computer sound: the phone now decides priority itself (phone first drops the computer's sound while a call or phone media plays; computer first pauses phone media; mix plays both). Before, the choice only reached the phone when its screen was open.
+- Webcam and phone-screen previews on the computer are drawn frame by frame, so they no longer freeze on the first picture, and they follow rotation.
+- Removed Bluetooth headphone switching.
+
+## 0.7.0
+- Phone screen on the computer follows rotation: the phone's capture resizes when you turn it, and the preview re-fits.
+- Sound from the computer: lower delay (no Nagle delay, 20 ms frames, low-latency playback). "Computer first" now pauses phone media while the computer is playing and resumes it after, instead of mixing.
+- Microphone: captured at 48 kHz without the call-style processing, and the computer plays it through a jitter buffer. This removes the feedback-like noise.
+- Audio picker on the computer redrawn (it rendered badly).
+- Camera setup builds the driver for your kernel (headers, dkms) and explains in plain words when Secure Boot blocks it.
+- Lower CPU: slower background polling, ffmpeg limited to one thread, screen stream backs off when nothing changes.
+- New: Linux setup wizard (Install-Fylia.sh or Fylia-Setup.py). Install modes: --deps-only, --user-only.
+- New: Make it yours (Setup page, phone and computer): theme (Dark, Black, Midnight, Graphite), accent colour, corner style, compact layout, hide or show Home shortcuts.
+- Removed the Life section from the interface.
+
+## Fixed
+- **Opens in the browser instead of its own window.** The window helper was started in a Python mode that could not find Fylia's own modules, so it silently fell back to the browser. It now opens as its own app with its own taskbar icon (window class matches the launcher, icon installed system-wide). Falls back to Edge/Chrome app mode (no tabs, private profile) and only then to the browser. A second launch raises the existing window.
+- **Install failed with "unable to locate python3-mss".** The installer stopped at the first missing package. Packages are now installed one at a time and skipped when unavailable. `mss` and `qrcode` ship inside Fylia, and a missing `cryptography` falls back to `openssl`, so nothing is required from apt. The `.deb` lets apt resolve dependencies.
+- **Desktop screen sharing said "this session doesn't allow screen sharing".** Fylia now tries several ways to capture (mss, Pillow, grim, spectacle, scrot, maim, import, macOS screencapture) and detects black frames. On Wayland it uses the desktop's own ScreenCast prompt. When nothing works it says exactly why and offers a Fix button. Tapping on the shared screen now maps to the monitor that is shared.
+- **Headphone switching.** The computer now blocks the headphones while the phone has them (so they cannot reconnect to the computer), verifies each step, retries up to three times, and releases them if Fylia quits or crashes. `bluetoothctl` reports failure with exit code 0; that is now detected. The phone connects them itself through Android's Bluetooth profiles.
+- Pointer movement no longer starts a process per move.
+- Setup messages no longer tell you to open a terminal.
+
+## Changed
+- Cross-platform feel: the `linux/` folder is now `desktop/`, wording follows your OS, Windows settings live in `%APPDATA%\Fylia`.
+- Lighter: animations are off by default (Setup > Animated background), the scheduler sleeps between events, screen capture stops when nobody is watching, and Fylia runs at low priority.
+- **Setup page** with a plain-language health report and one-click Set up (one password prompt).
+
+## New
+- **Life** (computer and phone): focus timer and Pomodoro that silences the phone, water, eye, stretch, posture and bedtime reminders within your waking hours and only when you are at the computer, tasks, notes, habits with streaks, scenes, clipboard history (opt in, memory only), away lock, battery full/low alerts.
+- Windows installer (`Install-Fylia.cmd`), `.deb` package, Quit button, `fylia --doctor`.
+
+## Not tested here (no phone, Windows PC, Wayland desktop or Bluetooth headphones were available)
+- Wayland ScreenCast capture and virtual input, Bluetooth handover with real headphones, the phone's Bluetooth connect (uses hidden Android APIs that newer Android versions may block; it then opens Bluetooth settings), Do Not Disturb on a real phone, everything on Windows.
+- Tested: the dashboard and own window under a virtual X server, install script, `.deb` install, hub logic, Life features, handover logic against a fake Bluetooth tool, APK builds.

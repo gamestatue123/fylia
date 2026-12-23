@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Fylia
+Comment=Setup wizard for Fylia
+Exec=sh -c 'cd "$(dirname "%k")" && sh ./Install-Fylia.sh'
+Icon=desktop/icon.png
+Terminal=false
+Categories=Utility;
