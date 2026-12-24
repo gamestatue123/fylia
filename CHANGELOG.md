@@ -1,3 +1,9 @@
+# Fylia 0.10.0
+
+- **New look on phone and computer.** Home is built around the Orbit: your computer and phone as two nodes joined by a live wire. The wire vibrates with sound, carries camera, microphone and file traffic as light, and can be plucked or dragged with the mouse or a finger. Drag a file over the window and the phone node opens to receive it.
+- A slow aurora behind everything that brightens with sound, light that follows the pointer or a touch across cards, large thin headlines, and every screen now enters with a staggered rise.
+- Costs little: the wire runs at a lower frame rate when idle and stops when hidden, and "Motion: none" in Settings turns every effect off.
+
 # Fylia 0.9.2
 
 - **Camera rebuilt with different tools.** Phone: Camera2 with an ImageReader (the old camera route could stop sending after the first picture on some phones; it stays as a fallback). Computer: pictures now go straight into the virtual camera with Pillow, with no ffmpeg in the middle (ffmpeg stays as a fallback).
