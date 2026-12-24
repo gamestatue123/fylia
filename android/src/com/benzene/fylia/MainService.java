@@ -88,6 +88,7 @@ public class MainService extends Service {
         well = new Wellbeing(this, prefs);
         if (!prefs.contains("id")) prefs.edit().putString("id", UUID.randomUUID().toString()).apply();
         instance = this;
+        Link.app = version();
         foreground("Looking for your computer");
         ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).addPrimaryClipChangedListener(clipWatch);
         registerReceiver(batteryWatch, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
@@ -203,7 +204,7 @@ public class MainService extends Service {
             try {
                 Link l = Link.connect(host, port, prefs.getString("id", ""), Build.MODEL, Link.cleanCode(code), null);
                 prefs.edit().putString("host", host).putInt("port", port).putString("fp", l.fingerprint)
-                        .putString("key", l.key).putString("hostName", l.hostName).apply();
+                        .putString("key", l.key).putString("hostName", l.hostName).putString("hostVer", l.hostVersion).apply();
                 l.close();
                 toast("Paired with " + l.hostName);
                 Link old = link;
@@ -254,7 +255,12 @@ public class MainService extends Service {
         }
     }
 
+    String version() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+    }
+
     private void session(final Link l) throws IOException {
+        if (!l.hostVersion.isEmpty()) prefs.edit().putString("hostVer", l.hostVersion).apply();
         foreground("Connected to " + l.hostName);
         publish();
         ScheduledExecutorService pings = Executors.newSingleThreadScheduledExecutor();
@@ -979,7 +985,29 @@ public class MainService extends Service {
         new Handler(camThread.getLooper()).post(new Runnable() { public void run() { openCamera(front); } });
     }
 
-    private void openCamera(boolean front) {
+    private Cam2 cam2;
+    /** First choice: Camera2 with an ImageReader. If that fails on this phone, the older Camera API takes over. */
+    private void openCamera(final boolean front) {
+        Cam2 c2 = new Cam2(this, new Cam2.Sink() {
+            public void started(int orient) {
+                camBase = front ? (orient + 90) % 360 : (orient - 90 + 360) % 360;
+                camOn = true;
+                foreground("Your phone is the webcam");
+                publish();
+            }
+            public void frame(byte[] nv21, int w, int h) { camFrame(nv21, w, h); }
+            public void failed(String why) {
+                HandlerThread t = camThread;
+                if (t == null || cam2 == null) return;      // the camera was switched off meanwhile
+                cam2 = null;
+                new Handler(t.getLooper()).post(new Runnable() { public void run() { openCamera1(front); } });
+            }
+        });
+        cam2 = c2;
+        c2.open(front);
+    }
+
+    private void openCamera1(boolean front) {
         try {
             Camera.CameraInfo info = new Camera.CameraInfo();
             int id = 0;
@@ -1039,6 +1067,9 @@ public class MainService extends Service {
     void stopCam(boolean tell) {
         boolean was = camOn;
         camOn = false;
+        Cam2 c2 = cam2;
+        cam2 = null;
+        if (c2 != null) c2.close();
         Camera c = camera;
         camera = null;
         HandlerThread t = camThread;

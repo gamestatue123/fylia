@@ -81,6 +81,7 @@ public class MainActivity extends Activity {
         String listeners = Settings.Secure.getString(a.getContentResolver(), "enabled_notification_listeners");
         push(MainService.msg("state", "paired", p.contains("fp"), "connected", s != null && s.connected(),
                 "host", p.getString("hostName", ""), "address", p.getString("host", ""),
+                "ver", s == null ? "" : s.version(), "hostVer", p.getString("hostVer", ""),
                 "mirroring", s != null && s.mirroring(), "serving", s == null ? "" : s.share.url(),
                 "notifications", listeners != null && listeners.contains(a.getPackageName() + "/"),
                 "sms", a.granted("android.permission.SEND_SMS"), "calls", a.granted("android.permission.READ_PHONE_STATE"),

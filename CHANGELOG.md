@@ -1,3 +1,9 @@
+# Fylia 0.9.2
+
+- **Camera rebuilt with different tools.** Phone: Camera2 with an ImageReader (the old camera route could stop sending after the first picture on some phones; it stays as a fallback). Computer: pictures now go straight into the virtual camera with Pillow, with no ffmpeg in the middle (ffmpeg stays as a fallback).
+- **The camera card shows what is really happening:** "Receiving N pictures a second (WxH)", so you can tell at once whether the phone is sending and the computer is writing. `fylia --camtest` pushes a moving test picture into the camera and reports each step.
+- **Version numbers:** Settings > System > About on the computer, Settings > Access > About on the phone. Each shows its own version and the other side's, and says whether they match. The computer app's name bar and the phone's header show it too.
+
 # Fylia 0.9.1
 
 - **Camera:** the virtual camera refused the picture ("Could not write header, invalid argument"). Fylia now always sends a fixed 1280x720 frame with even sizes, fits portrait and rotated pictures with black bars, probes the stream properly, and falls back to a second pixel format if the driver rejects the first.

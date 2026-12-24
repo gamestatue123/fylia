@@ -177,7 +177,7 @@ nav button.on{background:color-mix(in srgb,var(--acc) 13%,var(--s3))}
 <symbol id="i-rot" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-3-6.200M20 4v5h-5"/></symbol>
 <symbol id="i-rc" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v7M12 10h6"/></symbol>
 </svg>
-<header><div class="word">Fylia</div><div class="pill"><span class="dot"></span><span id="tag">Offline</span></div></header>
+<header><div class="word">Fylia <small id="vtag" style="font-size:11px;opacity:.55;letter-spacing:.04em;font-weight:500"></small></div><div class="pill"><span class="dot"></span><span id="tag">Offline</span></div></header>
 
 <div class="view on" id="home">
 <div class="card hero"><div class="devs"><svg viewBox="0 0 110 70"><rect class="fl" x="14" y="4" width="82" height="52" rx="7"/><path d="M4 64h102l-5 5H9z" class="fl"/></svg><span class="wire"></span><svg viewBox="0 0 48 76" style="height:72px"><rect class="fl" x="6" y="3" width="36" height="70" rx="9"/><path d="M19 9h10" stroke-width="3"/></svg></div><p class="dim" id="hello" style="font-size:13px"></p><h1 id="title">Meet your computer</h1><p class="dim" id="sub">Two minutes to set up</p><div class="stats linked" id="mkStats"></div></div>
@@ -255,6 +255,8 @@ nav button.on{background:color-mix(in srgb,var(--acc) 13%,var(--s3))}
 <div class="setrow"><div class="top"><div><b>Say hello by time of day</b></div><button class="sw" data-pzbool="hello"></button></div></div></div>
 <h2>Home</h2><div class="card"><p class="dim" style="font-size:12.5px;margin-bottom:6px">Choose what shows on Home, and in what order.</p><div id="secList"></div></div></div>
 <div class="st hide" id="st-access">
+<h2>About</h2>
+<div class="card"><div class="perm"><div>Phone app<p id="aboutPhone">-</p></div></div><div class="perm"><div>Computer app<p id="aboutPc">Not connected yet</p></div></div><div class="perm"><div>Status<p id="aboutOk">-</p></div></div></div>
 <h2>Permissions</h2>
 <div class="card">
 <div class="perm"><div>Notifications<p>Mirror, reply, and control music</p></div><button data-do="grantNotifications" data-perm="notifications">Allow</button></div>
@@ -476,7 +478,10 @@ window.fylia=m=>{
   if(m.t==='audio_active'){AU.playing=!!m.on;auUI();return}
   if(m.t==='audio_state'){const keep=AU.priority;AU={...AU,...m,priority:keep};auUI();if(m.problem)toast(m.problem);return}
   if(m.t==='state'){
-    connected=m.connected;document.body.classList.toggle('live',m.connected);
+    connected=m.connected;
+    if(m.ver!==undefined){$('#vtag').textContent=m.ver?'v'+m.ver:'';$('#aboutPhone').textContent=m.ver?'Version '+m.ver:'Unknown';
+      $('#aboutPc').textContent=m.hostVer?'Version '+m.hostVer:(m.paired?'Version not reported (the computer app is older)':'Not paired yet');
+      $('#aboutOk').textContent=!m.hostVer?'Update the computer app to the same version':m.hostVer===m.ver?'Both apps match. Installation is good.':'Versions differ: install the same version on both';}document.body.classList.toggle('live',m.connected);
     $('#tag').textContent=m.connected?'Connected':m.paired?'Searching':'Offline';
     $('#title').textContent=m.connected?m.host:m.paired?'Looking for '+m.host:'Meet your computer';
     paintHello();$('#sub').textContent=m.connected?'Connected and in sync':m.paired?'Same Wi-Fi, Fylia open on the computer':'Two minutes to set up';

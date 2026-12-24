@@ -26,7 +26,9 @@ public class Link {
     private SSLSocket socket;
     private DataInputStream in;
     private DataOutputStream out;
-    public String fingerprint, key, hostName;
+    public String fingerprint, key, hostName, hostVersion = "";
+    /** This app's version, told to the computer on connect so both sides can show it. */
+    public static String app = "";
 
     public static String hex(byte[] bytes) {
         StringBuilder s = new StringBuilder();
@@ -74,7 +76,7 @@ public class Link {
             String nonce = hex(random);
             JSONObject hello = new JSONObject();
             hello.put("t", "hello").put("mode", pinned == null ? "pair" : "auth").put("id", id).put("name", name)
-                    .put("nonce", nonce).put("proof", mac(secret, "c", link.fingerprint, nonce));
+                    .put("nonce", nonce).put("app", app).put("proof", mac(secret, "c", link.fingerprint, nonce));
             link.send(hello, null);
             JSONObject reply = link.read().head;
             if (!"welcome".equals(reply.optString("t"))) throw new Denied();
@@ -83,6 +85,7 @@ public class Link {
                 throw new Denied();
             link.key = pinned == null ? reply.getString("key") : secret;
             link.hostName = reply.optString("name", "Computer");
+            link.hostVersion = reply.optString("app", "");
             link.socket.setSoTimeout(40000);
             return link;
         } catch (Exception e) {

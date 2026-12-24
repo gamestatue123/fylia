@@ -140,8 +140,46 @@ def send_files(paths):
     return 0 if n else 1
 
 
+def cam_test():
+    """fylia --camtest: pushes a moving test picture into the virtual camera and says what happened, step by step."""
+    import io, time
+    from .studio import VirtualCam
+    from . import v4l2out
+    print("Fylia camera test")
+    print("  Pillow (picture converter):", "yes" if v4l2out.have_pillow() else "NO (install python3-pil)")
+    cam = VirtualCam()
+    why = cam.problem()
+    print("  camera device:", cam.find_device() or "none found")
+    if why:
+        print("  PROBLEM:", why)
+        return 1
+    from PIL import Image, ImageDraw
+    t0 = time.time()
+    n = 0
+    while time.time() - t0 < 4:
+        im = Image.new("RGB", (640, 480), (30, 30, 60))
+        d = ImageDraw.Draw(im)
+        x = int((time.time() - t0) * 150) % 560
+        d.rectangle((x, 180, x + 80, 300), fill=(255, 80, 80))
+        d.text((20, 20), "FYLIA CAMERA TEST", fill=(255, 255, 255))
+        b = io.BytesIO()
+        im.save(b, "JPEG", quality=80)
+        cam.feed(b.getvalue(), 0)
+        n += 1
+        time.sleep(0.066)
+    time.sleep(0.5)
+    print("  frames sent:", n, "| written through:", cam.via or "nothing yet")
+    print("  last error:", cam.last_error or "none")
+    cam.stop()
+    ok = bool(cam.via) and not cam.last_error
+    print("  RESULT:", "working. Open Cheese or guvcview during the test to see it." if ok else "not working. Send me this text.")
+    return 0 if ok else 1
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "--camtest":
+        return cam_test()
     if argv and argv[0] == "--send":
         return send_files(argv[1:])
     ap = argparse.ArgumentParser(prog="fylia", description=f"Fylia {__version__} by Benzene Studios")

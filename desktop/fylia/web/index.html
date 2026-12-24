@@ -171,7 +171,7 @@ footer{text-align:center;padding:26px 0 0}footer a{color:var(--dim);text-decorat
 <div id="toast" role="status"></div><div id="over" hidden>Drop to send to your phone</div>
 <div id="palette" hidden><div role="dialog" aria-label="Quick actions"><input id="find" placeholder="What do you want to do?"><div id="cmds"></div></div></div>
 <nav>
-<div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 1h37v37l-9 9H1V10z" fill="none" stroke="currentColor" stroke-opacity=".5"/><path d="M16 36V13h18M16 24h12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="34" cy="13" r="4" fill="var(--acc)"/></svg><span>FYLIA</span></div>
+<div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 1h37v37l-9 9H1V10z" fill="none" stroke="currentColor" stroke-opacity=".5"/><path d="M16 36V13h18M16 24h12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="34" cy="13" r="4" fill="var(--acc)"/></svg><span>FYLIA</span><em id="navVer" style="font-style:normal;font-size:10px;opacity:.5;letter-spacing:.06em;margin-left:6px"></em></div>
 <button class="nv on" data-v="home"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span><span>Home</span></button>
 <button class="nv" data-v="share"><span class="ic"><svg class="i"><use href="#i-send"/></svg></span><span>Share</span></button>
 <button class="nv" data-v="phone"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span><span>Phone</span></button>
@@ -251,7 +251,10 @@ footer{text-align:center;padding:26px 0 0}footer a{color:var(--dim);text-decorat
 <div class="card"><h2>Health</h2><div id="health" style="margin-top:8px"></div><div class="row" style="margin-top:12px"><button class="pri" id="fixAll">Set up everything</button><button id="recheck">Check again</button><button id="copyDiag">Copy report</button></div><p class="sub" id="fixNote" style="margin-top:8px"></p></div>
 <div class="card" id="cmdCard" hidden><h2>Prefer the terminal?</h2><pre class="cmd" id="cmdText"></pre></div>
 <div class="card"><h2>Your settings</h2><div class="row" style="margin-top:8px"><button id="pzExport">Copy settings</button><button id="pzImport">Paste settings</button><button id="pzReset">Reset to default</button></div></div>
-<div class="card"><div class="line"><div><b>Fylia</b><small id="ver"></small></div><button id="quit">Quit Fylia</button></div></div></div>
+<div class="card"><h2>About</h2>
+<div class="line" style="margin-top:8px"><div><b>Computer app</b><small id="ver"></small></div></div>
+<div class="line"><div><b>Phone app</b><small id="verPhone">No phone connected</small></div></div>
+<div class="line"><div><b>Status</b><small id="verOk"></small></div><button id="quit">Quit Fylia</button></div></div></div>
 </div>
 </main>
 <template id="t-get"><h2>Get the phone app</h2><div class="guide" style="margin-top:12px"><div class="ph"><svg class="i"><use href="#i-get"/></svg></div><div class="qr" hidden></div><div>
@@ -331,7 +334,9 @@ function render(){
   const d=$('#devices'); d.replaceChildren();
   if(!S.devices.length)d.append(el('div','No phone paired yet.','empty'));
   for(const x of S.devices){const r=el('div',null,'line'),t=el('div'),b=el('button','Forget');t.append(el('b',x.name),el('small',x.online?'Online':'Offline'));b.onclick=()=>confirm('Forget '+x.name+'?')&&act('forget',{id:x.id},'Removed').then(load);r.append(t,b);d.append(r)}
-  live(S.state); notifs(); history_(); studioUI(); audio(); $('#ver').textContent='Version '+(S.version||'')+' on '+(S.osName||'this computer'); applyPZ()}
+  live(S.state); notifs(); history_(); studioUI(); audio(); $('#ver').textContent='Version '+(S.version||'')+' on '+(S.osName||'this computer');{const ph=S.devices.find(d=>d.online&&d.version);$('#verPhone').textContent=ph?ph.name+': version '+ph.version:'Open Fylia on a connected phone to see its version';
+    $('#verOk').textContent=ph?(ph.version===S.version?'Both apps match. Installation is good.':'Versions differ: install the same version on both'):'';
+    $('#navVer').textContent='v'+S.version} applyPZ()}
 // ---------- sound
 const PRIO_HELP={phone:'Calls and phone music win. The computer waits until they stop.',computer:'The computer wins. Phone media pauses while the computer plays, then continues.',mix:'Both play together.'};
 function audio(){const a=S.audio;if(!a)return;$('#auOn').checked=!!a.on;$('#auOn').disabled=!!a.problem&&!a.on;
@@ -346,7 +351,8 @@ function studioUI(){const s=S.studio;if(!s)return;
   const mn=s.mic.on?'On. Choose "Fylia Microphone" in any app.':(s.mic.problem||'Off');$('#micNote').textContent=$('#micNote2').textContent=mn;
   $('#micOn').checked=s.mic.on;$('#camOn').checked=s.cam.on;
   $('#camBtn').textContent=s.cam.on?'Stop webcam':'Use phone as webcam';
-  const cn=s.cam.on?(s.cam.problem||'On. Choose "Fylia Camera" in any app.'):(s.cam.problem||'Off');$('#camNote').textContent=$('#camNote2').textContent=cn;
+  const live=s.cam.on?(s.cam.fps>0?'Receiving '+s.cam.fps+' pictures a second'+(s.cam.size?' ('+s.cam.size+')':'')+'. ':'No pictures arriving from the phone. '):'';
+  const cn=s.cam.on?(live+(s.cam.problem||'Choose "Fylia Camera" in any app.')):(s.cam.problem||'Off');$('#camNote').textContent=$('#camNote2').textContent=cn;
   $('#camStage').hidden=!s.cam.on;watch('cam',s.cam.on)}
 $('#micBtn').onclick=()=>act('mic_req',{on:!S.studio.mic.on});$('#micOn').onchange=e=>act('mic_req',{on:e.target.checked});
 $('#camBtn').onclick=()=>act('cam_req',{on:!S.studio.cam.on,facing:$('#facing').value});$('#camOn').onchange=e=>act('cam_req',{on:e.target.checked,facing:$('#facing').value});

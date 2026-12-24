@@ -116,4 +116,32 @@ _c = studio.VirtualCam(); _c._write = lambda j, r: time.sleep(3)
 _t0 = time.time()
 for _i in range(30): _c.feed(b"x", 0)
 check(time.time() - _t0 < 0.2, "a stuck ffmpeg cannot freeze the phone connection (30 frames queued in %.3fs)" % (time.time() - _t0))
+
+# the direct (no ffmpeg) webcam writer: a fake camera records exactly what would be written
+import io as _io
+from PIL import Image as _Im
+from fylia import v4l2out as _vo
+_b = _io.BytesIO(); _Im.new("RGB", (641, 481), (10, 200, 50)).save(_b, "JPEG")
+_jpg = _b.getvalue()
+check(len(_vo.to_yuyv(_jpg, 0)) == 1280 * 720 * 2, "any picture size becomes exactly one 1280x720 YUYV frame")
+check(len(_vo.to_yuyv(_jpg, 90)) == 1280 * 720 * 2, "a turned picture is the same size too")
+check(_vo.VIDIOC_S_FMT == 0xC0D05605 or _vo.ctypes.sizeof(_vo._Format) != 208, "the camera format request has the kernel's number")
+class _Fake:
+    got = []
+    def __init__(self, dev): self.device = dev
+    def write(self, f): _Fake.got.append(len(f))
+    def close(self): pass
+_orig = (_vo.VideoOut, studio.VirtualCam.find_device, studio.VirtualCam.problem)
+_vo.VideoOut = _Fake; studio.VirtualCam.find_device = staticmethod(lambda: "/dev/video99"); studio.VirtualCam.problem = classmethod(lambda c: "")
+_c = studio.VirtualCam(); _c._write(_jpg, 0); _c._write(_jpg, 90)
+check(_Fake.got == [1843200, 1843200] and _c.via == "direct", "frames reach the virtual camera directly, without ffmpeg")
+class _Bad(_Fake):
+    def __init__(self, dev): raise OSError(22, "Invalid argument")
+_c = studio.VirtualCam(); _c._write(b"not a jpeg", 0)
+check(_c.native_fail == 0 and _c.last_error == "", "a damaged picture is skipped and does not count against the driver")
+_vo.VideoOut = _Bad
+_c = studio.VirtualCam()
+for _i in range(4): _c._write(_jpg, 0)
+check(_c.last_error.startswith("camera driver:") and "Invalid argument" in _c.last_error, "a refusing camera driver is reported in plain words (%s)" % _c.last_error)
+_vo.VideoOut, studio.VirtualCam.find_device, studio.VirtualCam.problem = _orig
 print("ALL PASSED")

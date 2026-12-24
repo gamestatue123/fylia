@@ -236,7 +236,7 @@ class Hub:
 
     def snapshot(self):
         return {"name": self.name, "pairing": self.pairing(), "state": self.state,
-                "devices": [{"id": i, "name": d["name"], "online": i in self.peers}
+                "devices": [{"id": i, "name": d["name"], "online": i in self.peers, "version": getattr(self.peers.get(i), "app", "")}
                             for i, d in self.devices.items()],
                 "notifications": list(self.notifications.values())[::-1],
                 "history": list(self.history), "capabilities": system.capabilities(),
@@ -312,6 +312,7 @@ class Hub:
         nonce, proof = str(hello.get("nonce", "")), str(hello.get("proof", ""))
         pairing = hello.get("mode") == "pair"
         tmp = Peer(sock, did, name)
+        tmp.app = str(hello.get("app", ""))[:20]
         with self.lock:
             if pairing:
                 ok = time.time() < self.code_expiry and self.failures < 8
@@ -325,7 +326,7 @@ class Hub:
                     self.failures += 1
                 tmp.send({"t": "denied"})
                 return None
-            welcome = {"t": "welcome", "name": self.name, "proof": mac(secret, "s", self.fingerprint, nonce)}
+            welcome = {"t": "welcome", "name": self.name, "app": __version__, "proof": mac(secret, "s", self.fingerprint, nonce)}
             if pairing:
                 welcome["key"] = secrets.token_hex(32)
                 self.devices[did] = {"name": name, "key": welcome["key"]}

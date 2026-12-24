@@ -6,6 +6,8 @@ Both only run while the phone is sending, and both stop by themselves when it st
 """
 import array, glob, io, math, os, shutil, subprocess, sys, threading, time
 
+from . import v4l2out
+
 WIN = sys.platform == "win32"
 
 def _pactl(*args):
@@ -137,6 +139,20 @@ def level(pcm):
 
 ROTATE = {0: None, 90: "transpose=1", 180: "hflip,vflip", 270: "transpose=2"}
 
+def struct_jpeg_size(jpeg):
+    """Width and height from a JPEG's header, without decoding it."""
+    i, n = 2, len(jpeg)
+    while i + 9 < n:
+        if jpeg[i] != 0xFF:
+            i += 1
+            continue
+        m = jpeg[i + 1]
+        if m in (0xC0, 0xC1, 0xC2):
+            return (jpeg[i + 7] << 8) | jpeg[i + 8], (jpeg[i + 5] << 8) | jpeg[i + 6]
+        i += 2 + ((jpeg[i + 2] << 8) | jpeg[i + 3])
+    return 0, 0
+
+
 class VirtualCam:
     FORMATS = ("yuyv422", "yuv420p")     # if the driver rejects the first, the next start tries the second
     fmt_i = 0
@@ -145,6 +161,7 @@ class VirtualCam:
     def __init__(self):
         self.proc, self.rot, self.device, self.lock = None, 0, None, threading.Lock()
         self.cv, self.latest, self.writer, self.err, self.last_error = threading.Condition(), None, None, "", ""
+        self.out, self.native_fail, self.via = None, 0, ""     # the direct writer (no ffmpeg); falls back to ffmpeg if it keeps failing
 
     @staticmethod
     def find_device():
@@ -181,8 +198,8 @@ class VirtualCam:
         """Empty when frames can reach other apps as a webcam. The live preview works regardless."""
         if WIN:
             return "Windows needs OBS Studio for a virtual webcam. Open Setup in Fylia and press Set up. (The live preview works without it.)"
-        if not shutil.which("ffmpeg"):
-            return "Needs ffmpeg. Open Setup in Fylia and press Set up."
+        if not shutil.which("ffmpeg") and not v4l2out.have_pillow():
+            return "Needs Pillow (python3-pil) or ffmpeg. Open Setup in Fylia and press Set up."
         if not cls.find_device():
             return cls.why_missing()
         return ""
@@ -215,13 +232,46 @@ class VirtualCam:
             except Exception as e:                       # never let a bad frame end the writer
                 self.last_error = f"{type(e).__name__}: {e}"
 
+    def _write_native(self, jpeg, rot):
+        """Decode and write the frame ourselves. Raises on any problem; the caller decides what to do about it."""
+        try:
+            data = v4l2out.to_yuyv(jpeg, rot)
+        except Exception:                                # one damaged picture is just skipped; it says nothing about the driver
+            return
+        dev = self.find_device()
+        if self.out is None or self.out.device != dev:
+            self._close_native()
+            self.out = v4l2out.VideoOut(dev)
+        self.out.write(data)
+        self.via, self.native_fail = "direct", 0
+        if self.last_error.startswith("camera driver:"):
+            self.last_error = ""
+
+    def _close_native(self):
+        if self.out is not None:
+            self.out.close()
+            self.out = None
+
     def _write(self, jpeg, rot):
-        with self.lock:
-            if time.time() > getattr(self, "_recheck", 0):  # looking for the camera device 30 times a second would be wasteful
-                self._broken = bool(self.problem())
-                self._recheck = time.time() + (5 if self._broken else 20)
-            if self._broken:
+        if time.time() > getattr(self, "_recheck", 0):   # looking for the camera device 20 times a second would be wasteful
+            self._broken = bool(self.problem())
+            self._recheck = time.time() + (5 if self._broken else 20)
+        if self._broken:
+            return
+        if v4l2out.have_pillow() and self.native_fail < 3:
+            try:
+                self._write_native(jpeg, rot)
                 return
+            except Exception as e:                       # driver refused the format, device busy, bad frame...
+                self._close_native()
+                self.native_fail += 1
+                self.last_error = f"camera driver: {type(e).__name__}: {e}"
+                if self.native_fail < 3:
+                    return
+        if not shutil.which("ffmpeg"):
+            return
+        self.via = "ffmpeg"
+        with self.lock:
             if self.proc is None or self.proc.poll() is not None or rot != self.rot:
                 if self.proc is not None and self.proc.poll() is not None:
                     self.last_error = self.err.strip()[-300:] or "ffmpeg stopped (exit %s)" % self.proc.returncode
@@ -273,6 +323,8 @@ class VirtualCam:
             self.latest = None
         with self.lock:
             self._stop()
+        self._close_native()
+        self.native_fail, self.via = 0, ""
         self.last_error = ""
 
 class Studio:
@@ -282,10 +334,11 @@ class Studio:
         self.mic_on, self.cam_on, self.facing = False, False, "back"
         self.level, self._emit_at = 0.0, 0.0
         self.frame, self.rot, self.seq, self.cond = b"", 0, 0, threading.Condition()
+        self.times, self.frame_size, self._cam_emit = [], "", 0.0
 
     def snapshot(self):
         return {"mic": {"on": self.mic_on, "level": round(self.level, 2), "problem": self.mic.problem()},
-                "cam": {"on": self.cam_on, "facing": self.facing, "problem": self.cam.problem() or (("ffmpeg: " + self.cam.last_error) if self.cam_on and getattr(self.cam, "last_error", "") else "")}}
+                "cam": {"on": self.cam_on, "facing": self.facing, "fps": self.fps(), "via": getattr(self.cam, "via", ""), "size": self.frame_size, "problem": self.cam.problem() or (("ffmpeg: " + self.cam.last_error) if self.cam_on and getattr(self.cam, "last_error", "") else "")}}
 
     def request(self, kind, on, facing=None):
         """Ask the phone to start or stop. Returns an explanation when it cannot work."""
@@ -314,7 +367,25 @@ class Studio:
             self._emit_at = time.time()
             self.hub.emit("studio", self.snapshot())
 
+    def fps(self):
+        """Frames per second arriving from the phone over the last few seconds (0 when nothing is coming)."""
+        now = time.time()
+        self.times = [t for t in self.times if now - t < 3]
+        return round(len(self.times) / 3, 1) if self.times else 0
+
     def cam_frame(self, h, jpeg):
+        now = time.time()
+        self.times.append(now)
+        if len(self.times) > 200:
+            del self.times[:100]
+        if now - self._cam_emit > 1.0:                   # keep the dashboard's "frames per second" fresh
+            self._cam_emit = now
+            try:
+                w, hgt = struct_jpeg_size(jpeg)
+                self.frame_size = f"{w}x{hgt}" if w else ""
+            except Exception:
+                self.frame_size = ""
+            self.hub.emit("studio", self.snapshot())
         rot = int(h.get("rot") or 0) % 360
         if not self.cam_on:
             if self.cam.problem():   # frames can't reach other apps; keep the preview but say why, on the phone too

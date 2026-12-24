@@ -137,6 +137,7 @@ check("unload-module" in calls() and not hub.studio.mic_on, "virtual microphone 
 
 # ---- phone as webcam ----
 st.VirtualCam.find_device = staticmethod(lambda: "/dev/video99")
+hub.studio.cam.native_fail = 3   # this test is about the ffmpeg fallback route; the direct route is tested in v06
 hub.handle(peer, {"t": "cam_frame", "rot": 0}, b"\xff\xd8frameA\xff\xd9")
 time.sleep(.4)  # let the first ffmpeg actually start before turning the phone
 hub.handle(peer, {"t": "cam_frame", "rot": 90}, b"\xff\xd8frameB\xff\xd9")
