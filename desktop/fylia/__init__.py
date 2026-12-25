@@ -1,7 +1,7 @@
 """Fylia: your phone and your computer, working as one. By Benzene Studios."""
 import os, sys
 
-__version__ = "0.12.0"
+__version__ = "0.12.1"
 
 # Libraries that ship inside Fylia (mss, qrcode) and an optional private pip folder are a FALLBACK:
 # they go at the end of the search path, so a copy installed by the system always wins.
