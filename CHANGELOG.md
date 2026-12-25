@@ -59,6 +59,9 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.11.0
+- New layout on both apps. PC: top tab bar, always-visible side panel with the phone, sound and studio controls, activity list on Overview. Phone: slim status header, controls first (microphone, webcam, sound), then Send, with computer actions below.
+
 ## 0.8.0
 - Redesigned from scratch, phone and computer: one calm design system, far fewer elements, no Life section.
 - Settings are now deep: six themes (Auto, Dark, Black, Midnight, Graphite, Light), ten accent colours plus any custom colour, background style, corner roundness, card style, text size, four fonts, spacing, motion, sidebar style, greeting name, and show, hide and reorder on Home. Copy and paste your settings between devices.

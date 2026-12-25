@@ -169,12 +169,19 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opa
 body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:none}
 .hero.orbitcard{padding:0 0 6px;background:transparent!important;border-color:transparent!important;box-shadow:none!important;overflow:visible;text-align:center}
 .hero.orbitcard::before,.hero.orbitcard::after{display:none}
-#orbit{display:block;width:100%;height:176px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#orbit{display:block;width:100%;height:108px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .hero.orbitcard h1{font-weight:200;font-size:clamp(34px,10.5vw,46px);letter-spacing:-.045em;line-height:1.04;margin-top:2px;background:linear-gradient(180deg,var(--txt,var(--text,#fff)) 30%,color-mix(in srgb,var(--txt,var(--text,#fff)) 50%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent}
 .olegend{display:flex;gap:14px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .olegend span{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);opacity:.4;transition:opacity .5s,color .5s}
 .olegend span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c);transition:box-shadow .5s}
 .olegend span.on{opacity:1;color:var(--txt,var(--text,#fff))}.olegend span.on::before{box-shadow:0 0 9px 2px var(--c)}
+
+/* 0.11 layout: status strip, controls first */
+.hero.orbitcard h1{font-size:clamp(26px,8vw,34px)}
+.olegend{display:none!important}
+#homeSecs>div>h2{margin:18px 2px 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.tog{min-height:132px;padding:18px}.tog svg{width:30px;height:30px}
+.quick{margin:0}.qa{padding:14px 6px}
 </style></head><body><div id="aurora"></div>
 <svg class="hide">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></symbol>
@@ -206,17 +213,17 @@ body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:
 <div class="barline" id="bar"><i></i></div>
 
 <div class="paired" id="homeSecs">
-<div data-sec="quick"><div class="quick">
+<div data-sec="quick"><h2>Send to computer</h2><div class="quick">
 <button class="qa" data-do="files"><svg class="i"><use href="#i-up"/></svg><b>Files</b></button>
 <button class="qa" data-do="clipboard"><svg class="i"><use href="#i-clip"/></svg><b>Clipboard</b></button>
 <button class="qa" id="qaShot"><svg class="i"><use href="#i-snap"/></svg><b>Screenshot</b></button>
 <button class="qa" id="qaLock"><svg class="i"><use href="#i-lock"/></svg><b>Lock</b></button>
 </div></div>
-<div data-sec="sound"><h2>Sound</h2>
+<div data-sec="sound"><h2>Hear your computer</h2>
 <div class="card" id="aucard"><div class="viz" id="viz"></div><div class="livetag" id="auLive">Off</div><div class="row"><span class="ico"><svg class="i"><use href="#i-head"/></svg></span><div><b>Computer sound here</b><small id="auSub">Hear your computer through this phone and its headphones</small></div><button class="sw" id="auSw" aria-label="Computer sound on this phone"></button></div>
 <div class="seg" id="auSeg"><button data-prio="phone" class="on">Phone first</button><button data-prio="computer">Computer first</button><button data-prio="mix">Mix</button></div>
 <p class="dim" id="auNote" style="font-size:12.5px;margin-top:10px"></p></div></div>
-<div data-sec="studio"><h2>Studio</h2>
+<div data-sec="studio"><h2>Use your phone as</h2>
 <div class="tiles2"><button class="tog" id="micBtn"><svg class="i"><use href="#i-mic"/></svg><span><b>Microphone</b><small id="micSub">Off</small></span></button>
 <button class="tog" id="camBtn"><svg class="i"><use href="#i-cam"/></svg><span><b>Webcam</b><small id="camSub">Off</small></span></button></div>
 <div class="g" style="margin-top:9px"><button id="camFlip">Back camera</button><button id="camTurn">Rotate picture</button></div></div>
@@ -323,11 +330,11 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');cl
 
 // ---- personalisation: one object, saved on this phone
 const PZ_DEFAULT={theme:'dark',accent:'#ff3b47',bg:'flat',radius:18,card:'filled',fs:15,font:'sans',density:'normal',motion:'full',nav:'full',name:'',hello:true,haptics:true,
-  secs:[['quick',1],['sound',1],['studio',1],['actions',1],['link',1]]};
+  secs:[['studio',1],['sound',1],['quick',1],['actions',1],['link',1]]};
 const SEC_NAMES={quick:'Shortcuts',sound:'Computer sound',studio:'Microphone and camera',actions:'Computer actions',link:'Open a link'};
 const ACCENTS=['#ff3b47','#ff8a3d','#f5c542','#34d399','#2dd4bf','#4f8cff','#8b7cf6','#e879f9','#f472b6','#9ca3af'];
-let PZ;try{PZ=Object.assign({},PZ_DEFAULT,JSON.parse(localStorage.getItem('fylia.pz2')||'{}'))}catch(e){PZ=Object.assign({},PZ_DEFAULT)}
-const savePZ=()=>{try{localStorage.setItem('fylia.pz2',JSON.stringify(PZ))}catch(e){}};
+let PZ;try{PZ=Object.assign({},PZ_DEFAULT,JSON.parse(localStorage.getItem('fylia.pz3')||'{}'))}catch(e){PZ=Object.assign({},PZ_DEFAULT)}
+const savePZ=()=>{try{localStorage.setItem('fylia.pz3',JSON.stringify(PZ))}catch(e){}};
 function inkOn(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#111':'#fff'}
 let helloName='';
 function segs(){requestAnimationFrame(()=>all('.seg').forEach(g=>{let t=g.querySelector(':scope>.thumb');if(!t){t=document.createElement('i');t.className='thumb';g.prepend(t)}

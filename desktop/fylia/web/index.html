@@ -183,6 +183,38 @@ button.pri{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s,fil
 .olegend span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c);transition:box-shadow .5s}
 .olegend span.on{opacity:1;color:var(--text)}.olegend span.on::before{box-shadow:0 0 10px 2px var(--c)}
 .ohint{text-align:center;font-size:10.5px;color:var(--dim);letter-spacing:.2em;text-transform:uppercase;margin-top:10px;opacity:.55}
+
+/* ---- 0.11 layout: top bar, one stage, a rail of live controls that is always there ---- */
+body{flex-direction:column}
+nav{width:auto;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;flex-direction:row;align-items:center;gap:2px;padding:0 20px;height:62px;flex:none;background:color-mix(in srgb,var(--s1) 72%,transparent);box-shadow:none;position:relative;z-index:5}
+.logo{padding:0 22px 0 0;margin-right:10px;border-right:1px solid var(--line);height:28px;align-items:center}
+nav button.nv{height:38px;padding:0 15px 0 8px;gap:8px;border-radius:99px;font-size:.92rem;width:auto}
+nav button.nv .ic{width:24px;height:24px;border-radius:50%}
+nav button.nv.on{background:var(--s2);box-shadow:inset 0 0 0 1px var(--line2);color:var(--text)}
+nav button.nv.on .ic{background:var(--acc);color:var(--acc-ink)}
+.sp{flex:1}
+.kq{height:36px;border-radius:99px;padding:0 8px 0 16px;gap:18px;margin-right:8px}
+nav button.gear{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+nav button.gear>span:not(.ic):not(.badge){display:none}nav button.gear .ic{background:none!important;color:inherit}
+nav button.gear.on .ic{color:var(--acc)}
+.work{flex:1;display:flex;min-height:0}
+main{flex:1;min-width:0;overflow:auto}
+.view{max-width:none;margin:0;padding:26px 30px 40px}
+.top{margin-bottom:18px}
+.top h1{font-size:clamp(24px,2.5vw,34px)!important}
+#rail{width:344px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:26px 24px 30px 4px;border-left:0}
+body:not(.on-link) #rail{display:none}
+body[data-view=studio] #rail [data-sec=studio]{display:none}
+#rail .card{margin:0}#rail .sec{min-width:0}#rail .sec>.card{height:auto}
+.devcard .devrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 2px}.devcard .big{font-size:1.35rem;font-weight:500;letter-spacing:-.02em}
+.devcard .chips{margin:0}.devcard .line{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#orbit{height:clamp(220px,34vh,320px)}
+.line.col{flex-direction:column;align-items:stretch;gap:10px}.line.col .seg{display:flex}.line.col .seg button{flex:1;padding-left:6px;padding-right:6px}
+.olegend{margin-top:4px}
+#bento{gap:14px}
+.tiles{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1020px){.work{flex-direction:column;overflow:auto}main{flex:none;overflow:visible}#rail{width:auto;overflow:visible;padding:0 30px 30px}}
+@media(max-width:860px){nav{overflow-x:auto}nav button.nv>span:not(.ic):not(.badge){display:none}nav button.nv{padding:0 8px}}
 </style></head><body data-view="home" data-theme="dark"><div id="aurora"></div>
 <svg hidden>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></symbol>
@@ -201,22 +233,22 @@ button.pri{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s,fil
 <div id="palette" hidden><div role="dialog" aria-label="Quick actions"><input id="find" placeholder="What do you want to do?"><div id="cmds"></div></div></div>
 <nav>
 <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 1h37v37l-9 9H1V10z" fill="none" stroke="currentColor" stroke-opacity=".5"/><path d="M16 36V13h18M16 24h12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="34" cy="13" r="4" fill="var(--acc)"/></svg><span>FYLIA</span><em id="navVer" style="font-style:normal;font-size:10px;opacity:.5;letter-spacing:.06em;margin-left:6px"></em></div>
-<button class="nv on" data-v="home"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span><span>Home</span></button>
-<button class="nv" data-v="share"><span class="ic"><svg class="i"><use href="#i-send"/></svg></span><span>Share</span></button>
+<button class="nv on" data-v="home"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span><span>Overview</span></button>
+<button class="nv" data-v="share"><span class="ic"><svg class="i"><use href="#i-send"/></svg></span><span>Send</span></button>
 <button class="nv" data-v="phone"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span><span>Phone</span></button>
-<button class="nv" data-v="studio"><span class="ic"><svg class="i"><use href="#i-cam"/></svg></span><span>Studio</span></button>
+<button class="nv" data-v="studio"><span class="ic"><svg class="i"><use href="#i-cam"/></svg></span><span>Camera</span></button>
 <button class="nv" data-v="screen"><span class="ic"><svg class="i"><use href="#i-screen"/></svg></span><span>Screen</span></button>
-<button class="nv" data-v="alerts"><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span><span>Notifications</span><span class="badge" id="badge" hidden></span></button>
+<button class="nv" data-v="alerts"><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span><span>Inbox</span><span class="badge" id="badge" hidden></span></button>
 <div class="sp"></div>
-<button class="nv" data-v="settings"><span class="ic"><svg class="i"><use href="#i-set"/></svg></span><span>Settings</span><span class="badge" id="fixbadge" hidden></span></button>
-<button class="kq" id="kbtn"><span>Quick actions</span><kbd>Ctrl K</kbd></button>
+
+<button class="kq" id="kbtn"><span>Search</span><kbd>Ctrl K</kbd></button>
+<button class="nv gear" title="Settings" data-v="settings"><span class="ic"><svg class="i"><use href="#i-set"/></svg></span><span>Settings</span><span class="badge" id="fixbadge" hidden></span></button>
 </nav>
-<main>
+<div class="work"><main>
 <div class="view on" id="v-home">
 <div class="top"><div><p class="caps" id="hello">Welcome</p><h1 id="headline">Let's connect your phone</h1></div><div class="pill"><span class="dot"></span><span id="status">Waiting for phone</span></div></div>
 <div id="bento"><div id="homeSecs">
 <div class="sec" data-sec="link"><div class="card hero orbitcard"><canvas id="orbit" aria-label="Live link between this computer and your phone"></canvas>
-<div class="oinfo"><div><b id="pcName">This computer</b><small id="pcMedia">&nbsp;</small></div><div class="chips" id="chips"></div><div><b id="phoneName">Your phone</b><small id="battery">Not connected</small></div></div>
 <div class="olegend"><span data-k="aud" style="--c:var(--acc)">Sound</span><span data-k="cam" style="--c:#5aa9ff">Camera</span><span data-k="mic" style="--c:var(--ok)">Microphone</span><span data-k="file" style="--c:var(--text)">Files</span></div>
 <p class="ohint">Pluck the wire &middot; drop files on the phone</p></div></div>
 <div id="offline" class="sec" data-sec="connect"><div class="grid2"><div class="card getcard"></div><div class="card paircard"></div></div></div>
@@ -226,12 +258,9 @@ button.pri{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s,fil
 <button class="tile" data-go="alerts"><svg class="i"><use href="#i-bell"/></svg><span><b>Notifications</b><small id="count">All quiet</small></span></button>
 <button class="tile" id="tileMirror"><svg class="i"><use href="#i-screen"/></svg><span><b>Phone screen</b><small>Show it here</small></span></button>
 <button class="tile" id="tileRing"><svg class="i"><use href="#i-ring"/></svg><span><b>Find phone</b><small>Make it ring</small></span></button></div></div>
-<div class="sec" data-sec="sound"><div class="card" id="aucard"><h2>Computer sound</h2><div class="viz" id="viz"></div><div class="livetag" id="auLive">Off</div>
-<div class="line" style="margin-top:14px"><div><b>Play on the phone</b><small id="auNote">Play this computer's sound through the phone and its headphones.</small></div><label><input type="checkbox" id="auOn"><span class="sw"></span></label></div>
-<div class="line"><div><b>When both are playing</b><small id="auHelp"></small></div><div class="seg" id="auSeg"><button data-prio="phone">Phone first</button><button data-prio="computer">Computer first</button><button data-prio="mix">Mix</button></div></div></div></div>
-<div class="sec" data-sec="studio"><div class="card"><h2>Studio</h2><div class="line"><div><b>Phone as microphone</b><small id="micNote"></small></div><div class="row"><div class="meter" style="width:60px;flex:none"><i id="meter2"></i></div><label><input type="checkbox" id="micOn"><span class="sw"></span></label></div></div>
-<div class="line"><div><b>Phone as webcam</b><small id="camNote"></small></div><label><input type="checkbox" id="camOn"><span class="sw"></span></label></div></div></div>
+
 </div></div></div>
+<div class="sec" id="recentSec" hidden><div class="card"><h2>Activity</h2><div class="list" id="recent" style="margin-top:8px"></div></div></div>
 <footer><a href="https://benzenedev.vercel.app" target="_blank" rel="noopener noreferrer">Benzene Studios</a></footer>
 </div>
 <div class="view" id="v-share"><div class="top"><div><p class="caps">Share</p><h1>Send to your phone</h1></div></div>
@@ -285,6 +314,16 @@ button.pri{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s,fil
 <div class="line"><div><b>Status</b><small id="verOk"></small></div><button id="quit">Quit Fylia</button></div></div></div>
 </div>
 </main>
+<aside id="rail" aria-label="Live controls">
+<div class="card devcard"><p class="caps">Connected phone</p><div class="devrow"><b id="phoneName" class="big">Your phone</b><div class="chips" id="chips"></div></div><small id="battery" class="dim">Not connected</small>
+<div class="line"><div><b id="pcName">This computer</b><small id="pcMedia">&nbsp;</small></div></div></div>
+<div class="sec" data-sec="sound"><div class="card" id="aucard"><h2>Computer sound</h2><div class="viz" id="viz"></div><div class="livetag" id="auLive">Off</div>
+<div class="line" style="margin-top:14px"><div><b>Play on the phone</b><small id="auNote">Play this computer's sound through the phone and its headphones.</small></div><label><input type="checkbox" id="auOn"><span class="sw"></span></label></div>
+<div class="line col"><div><b>When both are playing</b><small id="auHelp"></small></div><div class="seg" id="auSeg"><button data-prio="phone">Phone first</button><button data-prio="computer">Computer first</button><button data-prio="mix">Mix</button></div></div></div></div>
+<div class="sec" data-sec="studio"><div class="card"><h2>Studio</h2><div class="line"><div><b>Phone as microphone</b><small id="micNote"></small></div><div class="row"><div class="meter" style="width:60px;flex:none"><i id="meter2"></i></div><label><input type="checkbox" id="micOn"><span class="sw"></span></label></div></div>
+<div class="line"><div><b>Phone as webcam</b><small id="camNote"></small></div><label><input type="checkbox" id="camOn"><span class="sw"></span></label></div></div></div>
+</aside>
+</div>
 <template id="t-get"><h2>Get the phone app</h2><div class="guide" style="margin-top:12px"><div class="ph"><svg class="i"><use href="#i-get"/></svg></div><div class="qr" hidden></div><div>
 <div class="step"><b>1</b><span>Put your phone on the same Wi-Fi.</span></div><div class="step"><b>2</b><span class="s2">Press the button, then scan the code with the camera.</span></div><div class="step"><b>3</b><span>Open the file and allow the install.</span></div>
 <p class="url"></p><p class="sub left" style="margin-bottom:8px"></p><button class="pri serve">Show download code</button></div></div></template>
@@ -311,7 +350,7 @@ function applyPZ(){const b=document.body,r=document.documentElement.style;
   let th=PZ.theme;if(th==='auto')th=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
   b.dataset.theme=th;b.dataset.bg=PZ.bg;b.dataset.card=PZ.card;b.dataset.font=PZ.font;b.dataset.density=PZ.density;b.dataset.motion=PZ.motion;b.dataset.toast=PZ.toast;b.dataset.nav=PZ.nav;
   r.setProperty('--acc',PZ.accent);r.setProperty('--acc-ink',ink(PZ.accent));r.setProperty('--r',PZ.radius+'px');r.setProperty('--fs',PZ.fs+'px');
-  $$('#bento [data-sec]').forEach(e=>{const i=PZ.secs.findIndex(x=>x[0]===e.dataset.sec);if(i>=0){e.style.order=i;e.style.display=PZ.secs[i][1]?'':'none'}});
+  $$('[data-sec]').forEach(e=>{const i=PZ.secs.findIndex(x=>x[0]===e.dataset.sec);if(i>=0){e.style.order=i;e.style.display=PZ.secs[i][1]?'':'none'}});
   segs();
   greet()}
 matchMedia('(prefers-color-scheme: light)').addEventListener&&matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>PZ.theme==='auto'&&applyPZ());
@@ -583,6 +622,10 @@ function orbitSync(){
    orb.recolor();orb.set({online:!!on,aud:f.aud,fps:f.cam?c.fps:0,mic:f.mic?mc.level:0,bat:b?b.level/100:null});
    $$('.olegend span').forEach(x=>x.classList.toggle('on',!!f[x.dataset.k]))}catch(e){}}
 setInterval(orbitSync,1000);orbitSync();
+function recentSync(){const box=$('#recent'),sec=$('#recentSec');if(!box||!sec)return;if(typeof S==="undefined"||!S)return;const h=(S.history||[]).slice(0,6);sec.hidden=!h.length||!linked();if(sec.hidden)return;
+  box.replaceChildren(...h.map(x=>{const d=el('div',null,'line'),l=el('div');l.append(el('b',x.text));const t=el('small',new Date(x.time*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));d.append(l,t);return d}))}
+setInterval(recentSync,1500);recentSync();
+
 addEventListener('dragenter',e=>{if(orb&&hasFiles(e)&&linked())orb.hot(true)});
 addEventListener('dragover',e=>{if(orb&&hasFiles(e)&&linked())orb.hot(true)});
 addEventListener('dragleave',e=>{if(orb&&!e.relatedTarget)orb.hot(false)});
