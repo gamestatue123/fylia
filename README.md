@@ -1,8 +1,8 @@
 # Fylia
-Android with Linux or Windows, working as one. By [Benzene Studios](https://benzenedev.vercel.app). Version 0.11.1.
+Android with Linux or Windows, working as one. By [Benzene Studios](https://benzenedev.vercel.app). Version 0.12.0.
 
 ## Install
-**Ubuntu, Debian, Mint:** double-click `fylia_0.11.1_all.deb` (or `sudo apt install ./fylia_0.11.1_all.deb`). Apt fetches what Fylia needs by itself.
+**Ubuntu, Debian, Mint:** double-click `fylia_0.12.0_all.deb` (or `sudo apt install ./fylia_0.12.0_all.deb`). Apt fetches what Fylia needs by itself.
 **Any Linux:** unzip, then `sh install.sh`. It installs helpers one at a time and skips any your system lacks, so a missing package never stops the install.
 **Windows 10/11:** unzip, then double-click `Install-Fylia.cmd`. A setup wizard opens: Welcome, options (folder, shortcuts, start with Windows, phone access through the firewall, Python if missing), install progress, finish. Fylia then appears in Settings > Apps, where it can also be removed. Not yet run on a real Windows PC by its author.
 **Phone:** copy `Fylia.apk` to the phone, open it, and allow installing from that source.

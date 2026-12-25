@@ -181,6 +181,11 @@ body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:
 #homeSecs>div>h2{margin:18px 2px 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
 .tog{min-height:132px;padding:18px}.tog svg{width:30px;height:30px}
 .quick{margin:0}.qa{padding:14px 6px}
+
+.tiles2{gap:10px}.tiles2 .tog{min-height:104px}#tileScreen,#tileMirror{min-height:84px;padding:14px 16px}#tileScreen svg,#tileMirror svg{width:24px;height:24px}
+#aucard{padding:16px}.more{margin-top:12px;background:none;border:0;color:var(--dim);font-size:12.5px;padding:6px 0;width:100%;text-align:left}
+#aucard #viz{height:26px}
+[data-sec=player] .card{padding:16px}
 </style></head><body><div id="aurora"></div>
 <svg class="hide">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></symbol>
@@ -212,25 +217,26 @@ body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:
 <div class="barline" id="bar"><i></i></div>
 
 <div class="paired" id="homeSecs">
-<div data-sec="quick"><h2>Send to computer</h2><div class="quick">
+<div data-sec="sound"><div class="card" id="aucard"><div class="viz" id="viz"></div><div class="livetag" id="auLive">Off</div><div class="row"><span class="ico"><svg class="i"><use href="#i-head"/></svg></span><div><b>Computer sound here</b><small id="auSub">Hear your computer through this phone and its headphones</small></div><button class="sw" id="auSw" aria-label="Computer sound on this phone"></button></div>
+<button class="more" id="auMoreBtn" aria-expanded="false">Options</button><div id="auMore" class="hide"><p class="dim" style="font-size:12.5px;margin:12px 0 6px">When both make sound</p><div class="seg" id="auSeg"><button data-prio="phone" class="on">Phone first</button><button data-prio="computer">Computer first</button><button data-prio="mix">Mix</button></div>
+<div id="cfBox" class="hide"><p class="dim" style="font-size:12.5px;margin:12px 0 6px">Your phone's own music while the computer plays</p><div class="seg" id="cfSeg"><button data-cf="duck" class="on">Lower volume</button><button data-cf="keep">Keep playing</button><button data-cf="pause">Pause</button></div></div>
+<p class="dim" id="auNote" style="font-size:12.5px;margin-top:10px"></p></div></div></div>
+<div data-sec="studio"><div class="tiles2">
+<button class="tog" id="micBtn"><svg class="i"><use href="#i-mic"/></svg><span><b>Microphone</b><small id="micSub">Off</small></span></button>
+<button class="tog" id="camBtn"><svg class="i"><use href="#i-cam"/></svg><span><b>Webcam</b><small id="camSub">Off</small></span></button>
+<button class="tog" id="tileScreen"><svg class="i"><use href="#i-screen"/></svg><span><b>Computer screen</b><small>See and control</small></span></button>
+<button class="tog" id="tileMirror"><svg class="i"><use href="#i-phone"/></svg><span><b>This screen</b><small>Show on computer</small></span></button></div>
+<div class="g" style="margin-top:9px"><button id="camFlip">Back camera</button><button id="camTurn">Rotate picture</button></div></div>
+<div data-sec="quick"><h2>Send to the computer</h2><div class="quick">
 <button class="qa" data-do="files"><svg class="i"><use href="#i-up"/></svg><b>Files</b></button>
 <button class="qa" data-do="clipboard"><svg class="i"><use href="#i-clip"/></svg><b>Clipboard</b></button>
 <button class="qa" id="qaShot"><svg class="i"><use href="#i-snap"/></svg><b>Screenshot</b></button>
 <button class="qa" id="qaLock"><svg class="i"><use href="#i-lock"/></svg><b>Lock</b></button>
 </div></div>
-<div data-sec="sound"><h2>Hear your computer</h2>
-<div class="card" id="aucard"><div class="viz" id="viz"></div><div class="livetag" id="auLive">Off</div><div class="row"><span class="ico"><svg class="i"><use href="#i-head"/></svg></span><div><b>Computer sound here</b><small id="auSub">Hear your computer through this phone and its headphones</small></div><button class="sw" id="auSw" aria-label="Computer sound on this phone"></button></div>
-<div class="seg" id="auSeg"><button data-prio="phone" class="on">Phone first</button><button data-prio="computer">Computer first</button><button data-prio="mix">Mix</button></div>
-<div id="cfBox" class="hide"><p class="dim" style="font-size:12.5px;margin:12px 0 6px">Your phone's own music while the computer plays</p><div class="seg" id="cfSeg"><button data-cf="duck" class="on">Lower volume</button><button data-cf="keep">Keep playing</button><button data-cf="pause">Pause</button></div></div>
-<p class="dim" id="auNote" style="font-size:12.5px;margin-top:10px"></p></div></div>
-<div data-sec="studio"><h2>Use your phone as</h2>
-<div class="tiles2"><button class="tog" id="micBtn"><svg class="i"><use href="#i-mic"/></svg><span><b>Microphone</b><small id="micSub">Off</small></span></button>
-<button class="tog" id="camBtn"><svg class="i"><use href="#i-cam"/></svg><span><b>Webcam</b><small id="camSub">Off</small></span></button></div>
-<div class="g" style="margin-top:9px"><button id="camFlip">Back camera</button><button id="camTurn">Rotate picture</button></div></div>
-<div data-sec="actions"><h2>Computer</h2>
-<div class="card"><div class="g g3" id="mkGrid"></div></div></div>
-<div data-sec="link"><h2>Open a link on the computer</h2>
-<div class="card"><input id="link" placeholder="Paste a link" inputmode="url" style="margin-bottom:9px"><button class="wide" id="linkBtn">Open on computer</button></div></div>
+<div data-sec="player"><h2>Playing on the computer</h2>
+<div class="card" id="player"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="mTitle" style="font-size:18px;font-weight:600">Nothing yet</div><p id="mArtist" class="dim" style="margin-bottom:10px;min-height:22px"></p>
+<div class="g g3"><button data-media="prev">Prev</button><button class="red" data-media="playpause">Play</button><button data-media="next">Next</button></div><div class="g" style="margin-top:9px"><button data-vol="-1">Volume -</button><button data-vol="1">Volume +</button></div></div>
+</div>
 </div>
 
 <div class="unpaired">
@@ -249,12 +255,13 @@ body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:
 <div class="card"><div class="pad" id="pad">1 finger: move, tap to click<br>2 fingers: scroll, pinch to zoom, tap for right click<br>3 fingers: swipe to switch</div><div class="g g3"><button data-click="left">Click</button><button id="scrollMode">Scroll</button><button data-click="right">Right click</button></div></div>
 <h2>Keyboard</h2>
 <div class="card"><input id="typing" placeholder="Type, then send"><div class="g g3"><button class="red" id="typeBtn">Send</button><button data-key="backspace">Delete</button><button data-key="enter">Enter</button><button data-key="escape">Esc</button><button data-key="tab">Tab</button><button data-key="super">Super</button></div></div>
-<h2>Playing on the computer</h2>
-<div class="card" id="player"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="mTitle" style="font-size:18px;font-weight:600">Nothing yet</div><p id="mArtist" class="dim" style="margin-bottom:10px;min-height:22px"></p>
-<div class="g g3"><button data-media="prev">Prev</button><button class="red" data-media="playpause">Play</button><button data-media="next">Next</button></div><div class="g" style="margin-top:9px"><button data-vol="-1">Volume -</button><button data-vol="1">Volume +</button></div></div>
+<div><h2>Computer</h2>
+<div class="card"><div class="g g3" id="mkGrid"></div></div></div>
+<div><h2>Open a link on the computer</h2>
+<div class="card"><input id="link" placeholder="Paste a link" inputmode="url" style="margin-bottom:9px"><button class="wide" id="linkBtn">Open on computer</button></div></div>
 </div>
 
-<div class="view" id="screens">
+<div class="view" id="screens" style="display:none!important">
 <h2>Computer screen</h2>
 <div class="card"><div class="row"><span class="ico"><svg class="i"><use href="#i-screen"/></svg></span><div><b>See and control your computer</b><small>Opens full screen. Tap to click, hold for right click, drag to scroll, pinch to zoom.</small></div></div>
 <button class="red wide" id="viewStart" style="margin-top:14px">Open computer screen</button></div>
@@ -263,8 +270,8 @@ body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:
 </div>
 
 <div class="view" id="setup">
-<div class="seg auto" id="setTabs" style="margin-top:0;margin-bottom:12px"><button data-st="look" class="on">Look</button><button data-st="layout">Layout</button><button data-st="access">Access</button></div>
-<div class="st" id="st-look">
+<div class="seg auto" id="setTabs" style="margin-top:0;margin-bottom:12px"><button data-st="access" class="on">Connection</button><button data-st="look">Look</button><button data-st="layout">You</button></div>
+<div class="st hide" id="st-look">
 <h2>Colour</h2><div class="card">
 <div class="setrow"><b>Theme</b><div class="seg auto" data-pz="theme"><button data-v="auto">Auto</button><button data-v="dark">Dark</button><button data-v="black">Black</button><button data-v="midnight">Midnight</button><button data-v="graphite">Graphite</button><button data-v="light">Light</button></div></div>
 <div class="setrow"><b>Accent</b><div class="swatches" id="accents"></div></div>
@@ -278,12 +285,12 @@ body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:
 <h2>Behaviour</h2><div class="card">
 <div class="setrow"><b>Motion</b><div class="seg auto" data-pz="motion"><button data-v="full">Full</button><button data-v="reduced">Reduced</button><button data-v="none">Off</button></div></div>
 <div class="setrow"><div class="top"><div><b>Vibration feedback</b><small>A small tap on buttons</small></div><button class="sw" data-pzbool="haptics"></button></div></div></div></div>
-<div class="st hide" id="st-layout">
+<div class="st hide" id="st-layout"><div id="secList" style="display:none"></div>
 <h2>Navigation</h2><div class="card"><div class="setrow"><b>Tab bar</b><div class="seg auto" data-pz="nav"><button data-v="full">Labels</button><button data-v="icons">Icons only</button></div></div></div>
 <h2>Greeting</h2><div class="card"><div class="setrow"><b>Your name</b><input id="pzName" placeholder="Optional" style="margin:8px 0 0"></div>
 <div class="setrow"><div class="top"><div><b>Say hello by time of day</b></div><button class="sw" data-pzbool="hello"></button></div></div></div>
-<h2>Home</h2><div class="card"><p class="dim" style="font-size:12.5px;margin-bottom:6px">Choose what shows on Home, and in what order.</p><div id="secList"></div></div></div>
-<div class="st hide" id="st-access">
+</div>
+<div class="st" id="st-access">
 <h2>About</h2>
 <div class="card"><div class="perm"><div>Phone app<p id="aboutPhone">-</p></div></div><div class="perm"><div>Computer app<p id="aboutPc">Not connected yet</p></div></div><div class="perm"><div>Status<p id="aboutOk">-</p></div></div></div>
 <h2>Permissions</h2>
@@ -300,7 +307,7 @@ body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:
 </div>
 
 <nav>
-<button class="on" data-tab="home"><svg class="i"><use href="#i-home"/></svg><span>Home</span></button><button data-tab="remote"><svg class="i"><use href="#i-remote"/></svg><span>Remote</span></button><button data-tab="screens"><svg class="i"><use href="#i-screen"/></svg><span>Screen</span></button><button data-tab="setup"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></button></nav>
+<button class="on" data-tab="home"><svg class="i"><use href="#i-home"/></svg><span>Home</span></button><button data-tab="remote"><svg class="i"><use href="#i-remote"/></svg><span>Control</span></button><button data-tab="setup"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></button></nav>
 <div id="toast"></div>
 
 <div id="viewer">
@@ -330,11 +337,11 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');cl
 
 // ---- personalisation: one object, saved on this phone
 const PZ_DEFAULT={theme:'dark',accent:'#ff3b47',bg:'flat',radius:18,card:'filled',fs:15,font:'sans',density:'normal',motion:'full',nav:'full',name:'',hello:true,haptics:true,
-  secs:[['studio',1],['sound',1],['quick',1],['actions',1],['link',1]]};
+  secs:[['sound',1],['studio',1],['quick',1],['player',1]]};
 const SEC_NAMES={quick:'Shortcuts',sound:'Computer sound',studio:'Microphone and camera',actions:'Computer actions',link:'Open a link'};
 const ACCENTS=['#ff3b47','#ff8a3d','#f5c542','#34d399','#2dd4bf','#4f8cff','#8b7cf6','#e879f9','#f472b6','#9ca3af'];
-let PZ;try{PZ=Object.assign({},PZ_DEFAULT,JSON.parse(localStorage.getItem('fylia.pz3')||'{}'))}catch(e){PZ=Object.assign({},PZ_DEFAULT)}
-const savePZ=()=>{try{localStorage.setItem('fylia.pz3',JSON.stringify(PZ))}catch(e){}};
+let PZ;try{PZ=Object.assign({},PZ_DEFAULT,JSON.parse(localStorage.getItem('fylia.pz4')||'{}'))}catch(e){PZ=Object.assign({},PZ_DEFAULT)}
+const savePZ=()=>{try{localStorage.setItem('fylia.pz4',JSON.stringify(PZ))}catch(e){}};
 function inkOn(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#111':'#fff'}
 let helloName='';
 function segs(){requestAnimationFrame(()=>all('.seg').forEach(g=>{let t=g.querySelector(':scope>.thumb');if(!t){t=document.createElement('i');t.className='thumb';g.prepend(t)}
@@ -501,6 +508,8 @@ function auUI(){try{cfUI()}catch(e){};$('#aucard').classList.toggle('playing',!!
   $('#auNote').textContent=AU.problem||prioNote[AU.priority]||'';$('#auSub').textContent=AU.on?'On. Your computer is silent, this phone plays it.':'Hear your computer through this phone and its headphones'}
 function auSend(on){native('audioPriority',{mode:AU.priority});send('audio_req',{on,priority:AU.priority})}
 $('#auSw').onclick=()=>{buzz();AU.on=!AU.on;auUI();auSend(AU.on)};
+$('#auMoreBtn').onclick=()=>{const m=$('#auMore');const h=m.classList.toggle('hide');$('#auMoreBtn').setAttribute('aria-expanded',String(!h));$('#auMoreBtn').textContent=h?'Options':'Hide options';segs()};
+$('#tileScreen').onclick=()=>$('#viewStart').click();$('#tileMirror').onclick=()=>$('#mirrorBtn').click();
 let CF='duck';try{CF=localStorage.getItem('fylia.cf')||'duck'}catch(e){}
 function cfUI(){$('#cfBox').classList.toggle('hide',AU.priority!=='computer');all('#cfSeg button').forEach(b=>b.classList.toggle('on',b.dataset.cf===CF));segs()}
 all('#cfSeg button').forEach(b=>b.onclick=()=>{CF=b.dataset.cf;try{localStorage.setItem('fylia.cf',CF)}catch(e){};native('whilePc',{mode:CF});cfUI()});

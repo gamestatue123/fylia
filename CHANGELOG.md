@@ -59,6 +59,10 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.12.0
+- Rethought where everything is. Phone: three tabs (Home, Control, Settings). Home holds what you use live: computer sound (options folded away), microphone, webcam, computer screen, this screen, send shortcuts and the computer's music player. Control holds trackpad, keyboard, computer actions and open-a-link. Settings opens on Connection (versions, permissions).
+- PC: Screen tab merged into Phone.
+
 ## 0.11.1
 - Computer first no longer pauses phone music by default. New choice on the phone: lower the volume, keep playing, or pause.
 - Faster: removed the full-screen grain layer, the drifting background and the blurred bar; the animated wire runs at fewer frames per second.

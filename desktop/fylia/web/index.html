@@ -214,6 +214,7 @@ body[data-view=studio] #rail [data-sec=studio]{display:none}
 .tiles{grid-template-columns:repeat(4,1fr)}
 @media(max-width:1020px){.work{flex-direction:column;overflow:auto}main{flex:none;overflow:visible}#rail{width:auto;overflow:visible;padding:0 30px 30px}}
 @media(max-width:860px){nav{overflow-x:auto}nav button.nv>span:not(.ic):not(.badge){display:none}nav button.nv{padding:0 8px}}
+.sech{margin:22px 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
 </style></head><body data-view="home" data-theme="dark"><div id="aurora"></div>
 <svg hidden>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></symbol>
@@ -236,7 +237,6 @@ body[data-view=studio] #rail [data-sec=studio]{display:none}
 <button class="nv" data-v="share"><span class="ic"><svg class="i"><use href="#i-send"/></svg></span><span>Send</span></button>
 <button class="nv" data-v="phone"><span class="ic"><svg class="i"><use href="#i-phone"/></svg></span><span>Phone</span></button>
 <button class="nv" data-v="studio"><span class="ic"><svg class="i"><use href="#i-cam"/></svg></span><span>Camera</span></button>
-<button class="nv" data-v="screen"><span class="ic"><svg class="i"><use href="#i-screen"/></svg></span><span>Screen</span></button>
 <button class="nv" data-v="alerts"><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span><span>Inbox</span><span class="badge" id="badge" hidden></span></button>
 <div class="sp"></div>
 
@@ -270,14 +270,12 @@ body[data-view=studio] #rail [data-sec=studio]{display:none}
 <div class="grid2"><div class="card" id="player"><h2>Now playing</h2><div class="wave" style="margin-top:12px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="mTitle">Nothing yet</b><p id="mArtist" class="dim" style="min-height:22px"></p>
 <div class="row" style="margin-top:10px"><button data-media="prev">Prev</button><button class="pri" data-media="playpause">Play / Pause</button><button data-media="next">Next</button></div></div>
 <div class="card"><h2>Message and call</h2><div class="stack" style="margin-top:10px"><input id="to" placeholder="Phone number" inputmode="tel"><textarea id="sms" rows="3" placeholder="SMS message"></textarea><div class="row"><button class="pri" id="sendSms">Send SMS</button><button id="dial">Call on phone</button></div></div></div></div>
-<div class="card"><div class="line"><div><b>Find my phone</b><small>Rings at full volume, even on silent.</small></div><button id="ring">Ring</button></div></div></div>
+<div class="card"><div class="line"><div><b>Find my phone</b><small>Rings at full volume, even on silent.</small></div><button id="ring">Ring</button></div></div><h2 class="sech">Phone screen</h2><div class="card"><div class="row"><button class="pri" id="mirrorStart">Show phone screen</button><button id="mirrorStop">Stop</button><button id="mirrorFull">Fullscreen</button><span class="sub">Approve it on the phone first. View only.</span></div><div class="stage" id="mirrorBox"><canvas id="mirrorCv" width="16" height="9" hidden></canvas></div><div class="empty" id="noMirror">Your phone screen will appear here.</div></div></div>
 <div class="view" id="v-studio"><div class="top"><div><p class="caps">Studio</p><h1>Microphone and camera</h1></div></div>
 <div class="card"><h2>Microphone</h2><p class="sub">Appears as "Fylia Microphone" in any app.</p><div class="row" style="margin-top:12px"><button class="pri" id="micBtn">Use phone as microphone</button><div class="meter"><i id="meter"></i></div></div><p class="sub" id="micNote2" style="margin-top:8px"></p></div>
 <div class="card"><h2>Camera</h2><p class="sub">Appears as "Fylia Camera" while the phone camera is on. Open it in your call app after pressing start.</p>
 <div class="row" style="margin-top:12px"><button class="pri" id="camBtn">Use phone as webcam</button><select id="facing" aria-label="Camera"><option value="back">Back camera</option><option value="front">Front camera</option></select><button id="obsCopy" class="ghost">Copy preview address</button></div><p class="sub" id="camNote2" style="margin-top:8px"></p>
 <div class="stage" id="camStage" hidden><canvas id="camCv" width="16" height="9"></canvas></div></div></div>
-<div class="view" id="v-screen"><div class="top"><div><p class="caps">Screen</p><h1>Your phone, here</h1></div></div>
-<div class="card"><div class="row"><button class="pri" id="mirrorStart">Show phone screen</button><button id="mirrorStop">Stop</button><button id="mirrorFull">Fullscreen</button><span class="sub">Approve it on the phone first. View only.</span></div><div class="stage" id="mirrorBox"><canvas id="mirrorCv" width="16" height="9" hidden></canvas></div><div class="empty" id="noMirror">Your phone screen will appear here.</div></div></div>
 <div class="view" id="v-alerts"><div class="top"><div><p class="caps">Notifications</p><h1>From your phone</h1></div></div><div class="list" id="notifs"></div></div>
 <div class="view" id="v-settings"><div class="top"><div><p class="caps">Settings</p><h1>Make Fylia yours</h1></div><div class="seg" id="setTabs"><button data-st="look" class="on">Appearance</button><button data-st="layout">Layout</button><button data-st="devices">Devices</button><button data-st="system">System</button></div></div>
 <div class="st on" id="st-look">
@@ -433,7 +431,7 @@ function watch(kind,on){const cv=kind==='cam'?$('#camCv'):$('#mirrorCv'),url=kin
   else if(!on)W[kind]=null}
 function mirror(on){$('#mirrorCv').hidden=!on;$('#noMirror').hidden=on;watch('mirror',on)}
 const startMirror=()=>act('mirror_req',{on:true},'Approve on your phone');
-$('#mirrorStart').onclick=startMirror;$('#tileMirror').onclick=()=>{go('screen');startMirror()};
+$('#mirrorStart').onclick=startMirror;$('#tileMirror').onclick=()=>{go('phone');startMirror()};
 const full=e=>document.fullscreenElement?document.exitFullscreen():e.requestFullscreen&&e.requestFullscreen();
 $('#mirrorFull').onclick=()=>full($('#mirrorBox'));$('#mirrorCv').ondblclick=()=>full($('#mirrorBox'));$('#camCv').ondblclick=()=>full($('#camStage'));
 $('#mirrorStop').onclick=()=>{act('mirror_req',{on:false},'Stopped');mirror(false)};
@@ -495,7 +493,7 @@ $$('[data-call]').forEach(b=>b.onclick=()=>act('call_action',{action:b.dataset.c
 $('#sendSms').onclick=()=>$('#to').value&&$('#sms').value?act('sms_send',{to:$('#to').value,text:$('#sms').value},'Handed to phone'):toast('Add a number and a message');
 $('#dial').onclick=()=>$('#to').value&&act('dial',{number:$('#to').value},'Check your phone');
 // ---------- quick actions
-const commands=[['Send files to phone',()=>{go('share');pick()}],['Ring my phone',ring],['Show phone screen',()=>{go('screen');startMirror()}],
+const commands=[['Send files to phone',()=>{go('share');pick()}],['Ring my phone',ring],['Show phone screen',()=>{go('phone');startMirror()}],
   ['Play or pause phone music',()=>act('media_cmd',{cmd:'playpause'})],['Write an SMS',()=>{go('phone');$('#to').focus()}],['See notifications',()=>go('alerts')],
   ['Use phone as webcam',()=>{go('studio');$('#camBtn').click()}],['Appearance settings',()=>go('settings')],['Check setup',()=>{go('settings');$('#setTabs button[data-st=system]').click()}]];
 let sel=0, shown=[];
