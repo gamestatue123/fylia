@@ -156,11 +156,10 @@ footer{text-align:center;padding:26px 0 0}footer a{color:var(--dim);text-decorat
 .chip .ring{width:16px;height:16px}.chip .ring::after{inset:3.5px;background:var(--s2)}
 
 /* ---- 0.10 spatial layer ---- */
-#aurora{position:fixed;inset:-20%;z-index:-1;pointer-events:none;--lvl:0;opacity:calc(.5 + var(--lvl)*.5);will-change:transform;animation:drift 40s ease-in-out infinite alternate;
+#aurora{position:fixed;inset:-20%;z-index:-1;pointer-events:none;--lvl:0;opacity:calc(.5 + var(--lvl)*.5);
 background:radial-gradient(38vmax 30vmax at 12% 8%,color-mix(in srgb,var(--acc) 24%,transparent),transparent 62%),radial-gradient(34vmax 28vmax at 88% 26%,color-mix(in srgb,#5b6cff 20%,transparent),transparent 62%),radial-gradient(44vmax 32vmax at 52% 108%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 62%)}
 @keyframes drift{to{transform:translate3d(3%,2%,0) rotate(4deg) scale(1.08)}}
 body[data-theme=light] #aurora{opacity:.3}body[data-motion=none] #aurora{animation:none}
-body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 body[data-theme=light]::after{opacity:.03}
 .card::after,.tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 14%,transparent),transparent 65%)}
 .tile{position:relative}.card:hover::after,.tile:hover::after{opacity:1}
@@ -405,7 +404,7 @@ function render(){
     $('#verOk').textContent=ph?(ph.version===S.version?'Both apps match. Installation is good.':'Versions differ: install the same version on both'):'';
     $('#navVer').textContent='v'+S.version} applyPZ()}
 // ---------- sound
-const PRIO_HELP={phone:'Calls and phone music win. The computer waits until they stop.',computer:'The computer wins. Phone media pauses while the computer plays, then continues.',mix:'Both play together.'};
+const PRIO_HELP={phone:'Calls and phone music win. The computer waits until they stop.',computer:'The computer is heard clearly. On the phone you choose what its own music does meanwhile.',mix:'Both play together.'};
 function audio(){const a=S.audio;if(!a)return;$('#auOn').checked=!!a.on;$('#auOn').disabled=!!a.problem&&!a.on;
   const p=a.priority||'phone';$$('#auSeg button').forEach(b=>b.classList.toggle('on',b.dataset.prio===p));$('#auHelp').textContent=PRIO_HELP[p];segs();
   $('#aucard').classList.toggle('playing',!!a.playing);$('#auLive').textContent=!a.on?'Off':a.playing?'Computer is playing':'Computer is quiet';
@@ -591,7 +590,7 @@ function Orbit(cv,opt){
   else if(!st.online){ctx.fillStyle=C.dim;ctx.font='500 11px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(opt.searching||'SEARCHING FOR YOUR PHONE',(A.x+B.x)/2,H*.5-Math.min(34,H*.12)-20)}
  }
  const busy=()=>st.online&&(st.aud||st.fps>0||st.mic>.02)||grab>=0||hot||parts.length>3||energy>.5;
- function frame(ts){raf=0;if(!run)return;const gap=busy()?33:(st.online?66:110);if(ts-last<gap){raf=requestAnimationFrame(frame);return}
+ function frame(ts){raf=0;if(!run)return;const gap=busy()?50:(st.online?100:200);if(ts-last<gap){raf=requestAnimationFrame(frame);return}
   const dt=Math.min(.06,(ts-last)/1000);last=ts;t=ts;step();emit(dt);moveParts(dt);draw();
   if(opt.onLvl&&ts-pcol>160){pcol=ts;opt.onLvl(lvl)}raf=requestAnimationFrame(frame)}
  function check(){const want=vis&&!document.hidden&&!reduce()&&W>0;if(want&&!run){run=true;last=0;raf=requestAnimationFrame(frame)}else if(!want&&run){run=false;if(raf)cancelAnimationFrame(raf);raf=0;draw()}}

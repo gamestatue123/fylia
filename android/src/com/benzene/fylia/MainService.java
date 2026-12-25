@@ -350,10 +350,12 @@ public class MainService extends Service {
             if (loud(body)) lastLoud = nowMs;
             if (nowMs - lastLoud > 1500) return;                // the computer is silent: stop playing, so the phone is free for its own sound
             if (mode.equals("phone") && phoneBusy()) return;    // phone first: calls and phone music win, the computer's sound waits
-            if (mode.equals("computer") && nowMs - lastPause > 1000) { lastPause = nowMs; pausePhoneMedia(); }   // keep phone music paused while the computer plays
-            audioOut.write(body, h.optInt("rate", 48000), h.optInt("ch", 2), mode.equals("computer"));
+            String cf = whilePc();
+            if (mode.equals("computer") && cf.equals("pause") && nowMs - lastPause > 1000) { lastPause = nowMs; pausePhoneMedia(); }   // optional: keep phone music paused while the computer plays
+            audioOut.focusGain = cf.equals("duck") ? android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK : android.media.AudioManager.AUDIOFOCUS_GAIN;
+            audioOut.write(body, h.optInt("rate", 48000), h.optInt("ch", 2), mode.equals("computer") && !cf.equals("keep"));
         } else if (t.equals("audio_active")) {
-            if (audioMode().equals("computer")) { if (h.optBoolean("on")) pausePhoneMedia(); else resumePhoneMedia(); }
+            if (audioMode().equals("computer") && whilePc().equals("pause")) { if (h.optBoolean("on")) pausePhoneMedia(); else resumePhoneMedia(); }
             MainActivity.push(h);
         } else if (t.equals("audio_state")) {
             if (!h.optBoolean("on")) resumePhoneMedia();
@@ -871,6 +873,14 @@ public class MainService extends Service {
 
     private AudioOut audioOut;
 
+    /** What the phone's own music does while the computer plays in "computer first": duck (lower volume), keep (untouched), pause. */
+    String whilePc() { return prefs.getString("whilePc", "duck"); }
+    void setWhilePc(String m) {
+        if (!m.equals("duck") && !m.equals("keep") && !m.equals("pause")) m = "duck";
+        prefs.edit().putString("whilePc", m).apply();
+        if (audioOut != null) audioOut.stop();
+        if (!m.equals("pause")) resumePhoneMedia();
+    }
     String audioMode() { return prefs.getString("audioMode", "phone"); }
     void setAudioMode(String mode) {
         if (!mode.equals("phone") && !mode.equals("computer") && !mode.equals("mix")) mode = "phone";

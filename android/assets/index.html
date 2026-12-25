@@ -83,7 +83,7 @@ body:not(.live) .linked{display:none}body.live .unlinked{display:none}
 /* ---- screen viewer ---- */
 #viewer{position:fixed;inset:0;z-index:50;background:#000;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 #viewer.on{display:block}
-#vc{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;image-rendering:auto}
+#vc{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:auto}
 #vWait{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;text-align:center;padding:30px}
 #vHandle{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:48px;height:48px;border-radius:50%;background:#000000a0;border:1px solid #ffffff40;padding:0;display:grid;place-items:center;opacity:.55;z-index:3}
 #vBar{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,0);width:calc(100% - 20px);display:flex;gap:2px;padding:6px;background:#121216f2;border:1px solid var(--line2);border-radius:26px;z-index:4;transition:transform .25s var(--ease),opacity .2s;max-width:96vw}
@@ -144,7 +144,7 @@ button.red{box-shadow:0 10px 24px -12px var(--acc),inset 0 1px 0 #ffffff33}
 .sw.on::after{background:#fff}
 .seg{position:relative}.seg button{position:relative;z-index:1;background:none!important;transition:color .2s}.seg button.on{color:var(--acc-ink)!important}
 .seg .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:0;width:0;border-radius:calc(var(--r) - 8px);background:var(--acc);box-shadow:0 8px 18px -10px var(--acc);transition:transform .3s cubic-bezier(.34,1.4,.64,1),width .3s cubic-bezier(.34,1.4,.64,1);pointer-events:none}
-nav{border-radius:30px;padding:7px;box-shadow:0 20px 40px -16px #000c;background:color-mix(in srgb,var(--s1) 90%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+nav{border-radius:30px;padding:7px;box-shadow:0 20px 40px -16px #000c;background:color-mix(in srgb,var(--s1) 90%,transparent);}
 nav button{border-radius:22px;font-weight:500;min-height:58px;transition:color .2s,background .2s}
 nav button svg{transition:transform .3s cubic-bezier(.34,1.4,.64,1)}nav button.on svg{transform:translateY(-1px) scale(1.08)}
 nav button.on{background:color-mix(in srgb,var(--acc) 13%,var(--s3))}
@@ -155,11 +155,10 @@ nav button.on{background:color-mix(in srgb,var(--acc) 13%,var(--s3))}
 .view.on{animation:in .35s var(--ease)}
 
 /* ---- 0.10 spatial layer ---- */
-#aurora{position:fixed;inset:-20%;z-index:-1;pointer-events:none;--lvl:0;opacity:calc(.5 + var(--lvl)*.5);will-change:transform;animation:drift 40s ease-in-out infinite alternate;
+#aurora{position:fixed;inset:-20%;z-index:-1;pointer-events:none;--lvl:0;opacity:calc(.5 + var(--lvl)*.5);
 background:radial-gradient(60vmax 46vmax at 12% 6%,color-mix(in srgb,var(--acc) 24%,transparent),transparent 62%),radial-gradient(52vmax 42vmax at 92% 34%,color-mix(in srgb,#5b6cff 18%,transparent),transparent 62%),radial-gradient(70vmax 48vmax at 50% 108%,color-mix(in srgb,var(--acc) 15%,transparent),transparent 62%)}
 @keyframes drift{to{transform:translate3d(3%,2%,0) rotate(4deg) scale(1.08)}}
 body[data-theme=light] #aurora{opacity:.3}body[data-motion=none] #aurora{animation:none}
-body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 .card{position:relative}.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 15%,transparent),transparent 65%)}
 .card.lit::after{opacity:1}
 .view.on{animation:vin .5s cubic-bezier(.2,.8,.2,1) both}
@@ -222,6 +221,7 @@ body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:
 <div data-sec="sound"><h2>Hear your computer</h2>
 <div class="card" id="aucard"><div class="viz" id="viz"></div><div class="livetag" id="auLive">Off</div><div class="row"><span class="ico"><svg class="i"><use href="#i-head"/></svg></span><div><b>Computer sound here</b><small id="auSub">Hear your computer through this phone and its headphones</small></div><button class="sw" id="auSw" aria-label="Computer sound on this phone"></button></div>
 <div class="seg" id="auSeg"><button data-prio="phone" class="on">Phone first</button><button data-prio="computer">Computer first</button><button data-prio="mix">Mix</button></div>
+<div id="cfBox" class="hide"><p class="dim" style="font-size:12.5px;margin:12px 0 6px">Your phone's own music while the computer plays</p><div class="seg" id="cfSeg"><button data-cf="duck" class="on">Lower volume</button><button data-cf="keep">Keep playing</button><button data-cf="pause">Pause</button></div></div>
 <p class="dim" id="auNote" style="font-size:12.5px;margin-top:10px"></p></div></div>
 <div data-sec="studio"><h2>Use your phone as</h2>
 <div class="tiles2"><button class="tog" id="micBtn"><svg class="i"><use href="#i-mic"/></svg><span><b>Microphone</b><small id="micSub">Off</small></span></button>
@@ -496,11 +496,15 @@ let mirroring=false;$('#mirrorBtn').onclick=()=>native(mirroring?'mirrorStop':'m
 
 // ---- computer sound on this phone
 let AU={on:false,priority:(()=>{try{return localStorage.getItem('fylia.prio')||'phone'}catch(e){return 'phone'}})()};
-const prioNote={phone:'Phone first: calls and phone music win, then the computer comes back.',computer:'Computer first: phone media pauses while the computer plays, then continues.',mix:'Mix: everything plays together.'};
-function auUI(){$('#aucard').classList.toggle('playing',!!AU.playing);$('#auLive').textContent=!AU.on?'Off':AU.playing?'Computer is playing':'Computer is quiet';segs();$('#auSw').classList.toggle('on',!!AU.on);all('#auSeg button').forEach(b=>b.classList.toggle('on',b.dataset.prio===AU.priority));
+const prioNote={phone:'Phone first: calls and phone music win, then the computer comes back.',computer:'Computer first: the computer is heard clearly. Choose below what your phone music does meanwhile.',mix:'Mix: everything plays together.'};
+function auUI(){try{cfUI()}catch(e){};$('#aucard').classList.toggle('playing',!!AU.playing);$('#auLive').textContent=!AU.on?'Off':AU.playing?'Computer is playing':'Computer is quiet';segs();$('#auSw').classList.toggle('on',!!AU.on);all('#auSeg button').forEach(b=>b.classList.toggle('on',b.dataset.prio===AU.priority));
   $('#auNote').textContent=AU.problem||prioNote[AU.priority]||'';$('#auSub').textContent=AU.on?'On. Your computer is silent, this phone plays it.':'Hear your computer through this phone and its headphones'}
 function auSend(on){native('audioPriority',{mode:AU.priority});send('audio_req',{on,priority:AU.priority})}
 $('#auSw').onclick=()=>{buzz();AU.on=!AU.on;auUI();auSend(AU.on)};
+let CF='duck';try{CF=localStorage.getItem('fylia.cf')||'duck'}catch(e){}
+function cfUI(){$('#cfBox').classList.toggle('hide',AU.priority!=='computer');all('#cfSeg button').forEach(b=>b.classList.toggle('on',b.dataset.cf===CF));segs()}
+all('#cfSeg button').forEach(b=>b.onclick=()=>{CF=b.dataset.cf;try{localStorage.setItem('fylia.cf',CF)}catch(e){};native('whilePc',{mode:CF});cfUI()});
+setTimeout(()=>{native('whilePc',{mode:CF});cfUI()},600);
 all('#auSeg button').forEach(b=>b.onclick=()=>{AU.priority=b.dataset.prio;try{localStorage.setItem('fylia.prio',AU.priority)}catch(e){};auUI();if(AU.on)auSend(true);else native('audioPriority',{mode:AU.priority})});
 
 window.fylia=m=>{
@@ -594,7 +598,7 @@ function Orbit(cv,opt){
   else if(!st.online){ctx.fillStyle=C.dim;ctx.font='500 11px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(opt.searching||'SEARCHING FOR YOUR PHONE',(A.x+B.x)/2,H*.5-Math.min(34,H*.12)-20)}
  }
  const busy=()=>st.online&&(st.aud||st.fps>0||st.mic>.02)||grab>=0||hot||parts.length>3||energy>.5;
- function frame(ts){raf=0;if(!run)return;const gap=busy()?33:(st.online?66:110);if(ts-last<gap){raf=requestAnimationFrame(frame);return}
+ function frame(ts){raf=0;if(!run)return;const gap=busy()?50:(st.online?100:200);if(ts-last<gap){raf=requestAnimationFrame(frame);return}
   const dt=Math.min(.06,(ts-last)/1000);last=ts;t=ts;step();emit(dt);moveParts(dt);draw();
   if(opt.onLvl&&ts-pcol>160){pcol=ts;opt.onLvl(lvl)}raf=requestAnimationFrame(frame)}
  function check(){const want=vis&&!document.hidden&&!reduce()&&W>0;if(want&&!run){run=true;last=0;raf=requestAnimationFrame(frame)}else if(!want&&run){run=false;if(raf)cancelAnimationFrame(raf);raf=0;draw()}}

@@ -17,6 +17,7 @@ final class AudioOut {
     /** True while this class is actually sending sound out. */
     boolean playing() { return running && android.os.SystemClock.elapsedRealtime() - lastWrite < 600; }
     private volatile boolean duck;
+    volatile int focusGain = AudioManager.AUDIOFOCUS_GAIN;
     private int rate, channels;
     private final AudioManager.OnAudioFocusChangeListener focus = new AudioManager.OnAudioFocusChangeListener() {
         @Override public void onAudioFocusChange(int change) {
@@ -36,7 +37,7 @@ final class AudioOut {
     private void start(int sampleRate, int ch, boolean priorityComputer) {
         stop();
         rate = sampleRate; channels = ch; running = true; duck = false;
-        if (priorityComputer) am.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+        if (priorityComputer) am.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, focusGain);
         worker = new Thread(new Runnable() { public void run() { loop(); } }, "fylia-audio");
         worker.setDaemon(true);
         worker.start();

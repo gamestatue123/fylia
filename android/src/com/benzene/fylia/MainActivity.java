@@ -206,6 +206,7 @@ public class MainActivity extends Activity {
         else if (t.equals("camStop")) s.stopCam(true);
         else if (t.equals("camTurn")) s.turnCam();
         else if (t.equals("fullscreen")) immersive(c.optBoolean("on"));
+        else if (t.equals("whilePc")) s.setWhilePc(c.optString("mode", "duck"));
         else if (t.equals("audioPriority")) s.setAudioMode(c.optString("mode", "phone"));
         else if (t.equals("orient")) setRequestedOrientation("landscape".equals(c.optString("mode"))
                 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE

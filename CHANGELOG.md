@@ -59,6 +59,10 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.11.1
+- Computer first no longer pauses phone music by default. New choice on the phone: lower the volume, keep playing, or pause.
+- Faster: removed the full-screen grain layer, the drifting background and the blurred bar; the animated wire runs at fewer frames per second.
+
 ## 0.11.0
 - New layout on both apps. PC: top tab bar, always-visible side panel with the phone, sound and studio controls, activity list on Overview. Phone: slim status header, controls first (microphone, webcam, sound), then Send, with computer actions below.
 
