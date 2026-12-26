@@ -60,6 +60,9 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 # Fylia 0.5.0
 
 ## 0.12.2
+- Phone navigation is a small centred pill; nothing on either side.
+
+## 0.12.2
 - Phone bottom navigation now spreads its three tabs across the full bar.
 
 ## 0.12.1
