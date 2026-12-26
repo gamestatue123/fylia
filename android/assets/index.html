@@ -188,6 +188,13 @@ body[data-motion=none] .view.on,body[data-motion=none] .view.on .card{animation:
 [data-sec=player] .card{padding:16px}
 #mkGrid{grid-template-columns:1fr 1fr}#mkGrid button:last-child:nth-child(odd){grid-column:1/-1}
 nav{left:50%;right:auto;transform:translateX(-50%);width:max-content;display:flex;gap:4px;padding:5px;border-radius:26px}nav button{width:78px;min-height:50px;padding:7px 0 5px}
+nav{left:calc(50% - 32px);height:52px;padding:0 6px;border-radius:26px;align-items:center;gap:0;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 26%,#14121f),#0f0e18 80%);border:1px solid color-mix(in srgb,var(--acc) 35%,#ffffff14);box-shadow:0 14px 30px -12px #000d}
+nav button{width:auto;min-height:0;padding:0 18px;height:36px;display:flex;align-items:center;border-radius:18px;font-weight:600;position:relative}
+nav button svg{display:none}nav button span{display:inline!important;font-size:15px}
+nav button+button::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;background:#ffffff1f}
+nav button.on{background:none;color:#fff}nav button.on span{color:var(--acc)}nav button.on+button::before,nav button:has(+button.on)::before{opacity:0}
+#navFab{position:fixed;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:1px solid color-mix(in srgb,var(--acc) 35%,#ffffff14);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 40%,#14121f),#0f0e18);display:grid;place-items:center;z-index:5;padding:0;box-shadow:0 14px 30px -12px #000d;color:#fff}
+#navFab.on{background:var(--acc)}#navFab svg{width:24px;height:24px}
 </style></head><body><div id="aurora"></div>
 <svg class="hide">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></symbol>
@@ -310,6 +317,7 @@ nav{left:50%;right:auto;transform:translateX(-50%);width:max-content;display:fle
 
 <nav>
 <button class="on" data-tab="home"><svg class="i"><use href="#i-home"/></svg><span>Home</span></button><button data-tab="remote"><svg class="i"><use href="#i-remote"/></svg><span>Control</span></button><button data-tab="setup"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></button></nav>
+<button id="navFab" aria-label="Computer sound on this phone"><svg class="i"><use href="#i-head"/></svg></button>
 <div id="toast"></div>
 
 <div id="viewer">
@@ -506,11 +514,12 @@ let mirroring=false;$('#mirrorBtn').onclick=()=>native(mirroring?'mirrorStop':'m
 // ---- computer sound on this phone
 let AU={on:false,priority:(()=>{try{return localStorage.getItem('fylia.prio')||'phone'}catch(e){return 'phone'}})()};
 const prioNote={phone:'Phone first: calls and phone music win, then the computer comes back.',computer:'Computer first: the computer is heard clearly. Choose below what your phone music does meanwhile.',mix:'Mix: everything plays together.'};
-function auUI(){try{cfUI()}catch(e){};$('#aucard').classList.toggle('playing',!!AU.playing);$('#auLive').textContent=!AU.on?'Off':AU.playing?'Computer is playing':'Computer is quiet';segs();$('#auSw').classList.toggle('on',!!AU.on);all('#auSeg button').forEach(b=>b.classList.toggle('on',b.dataset.prio===AU.priority));
+function auUI(){try{cfUI()}catch(e){};$('#navFab').classList.toggle('on',!!AU.on);$('#aucard').classList.toggle('playing',!!AU.playing);$('#auLive').textContent=!AU.on?'Off':AU.playing?'Computer is playing':'Computer is quiet';segs();$('#auSw').classList.toggle('on',!!AU.on);all('#auSeg button').forEach(b=>b.classList.toggle('on',b.dataset.prio===AU.priority));
   $('#auNote').textContent=AU.problem||prioNote[AU.priority]||'';$('#auSub').textContent=AU.on?'On. Your computer is silent, this phone plays it.':'Hear your computer through this phone and its headphones'}
 function auSend(on){native('audioPriority',{mode:AU.priority});send('audio_req',{on,priority:AU.priority})}
 $('#auSw').onclick=()=>{buzz();AU.on=!AU.on;auUI();auSend(AU.on)};
 $('#auMoreBtn').onclick=()=>{const m=$('#auMore');const h=m.classList.toggle('hide');$('#auMoreBtn').setAttribute('aria-expanded',String(!h));$('#auMoreBtn').textContent=h?'Options':'Hide options';segs()};
+$('#navFab').onclick=()=>$('#auSw').click();
 $('#tileScreen').onclick=()=>$('#viewStart').click();$('#tileMirror').onclick=()=>$('#mirrorBtn').click();
 let CF='duck';try{CF=localStorage.getItem('fylia.cf')||'duck'}catch(e){}
 function cfUI(){$('#cfBox').classList.toggle('hide',AU.priority!=='computer');all('#cfSeg button').forEach(b=>b.classList.toggle('on',b.dataset.cf===CF));segs()}

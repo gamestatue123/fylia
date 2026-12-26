@@ -59,6 +59,9 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.12.3
+- Phone navigation restyled as a floating text pill with dividers, plus a round button for computer sound.
+
 ## 0.12.2
 - Phone navigation is a small centred pill; nothing on either side.
 
