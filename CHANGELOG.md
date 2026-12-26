@@ -59,6 +59,10 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.14.0
+- Redesigned to match the Benzene Studios website: Bricolage Grotesque headlines, Inter Tight text, JetBrains Mono labels, hexagon motif (logo, status dots, nodes, icons, navigation marker), pill buttons with hairlines, a dark glowing scene for the connection hero with a drawn ring, per-feature colours (sound blue, camera pink, microphone orange, files violet), line-in title animation. PC adds the 01 / 05 counter and the hexagon cursor.
+- Fonts are bundled; nothing is downloaded.
+
 ## 0.13.0
 - New default look: clean light with a deep-blue accent (both apps). Light/dark switch button in the top bar; more themes (Black, Midnight, Graphite) and accent colours in Settings. Your old saved look is reset once.
 
