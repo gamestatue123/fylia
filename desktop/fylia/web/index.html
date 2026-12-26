@@ -8,7 +8,7 @@ body,body[data-theme=dark]{--bg:#09090b;--s1:#121215;--s2:#1a1a1f;--s3:#25252b;-
 body[data-theme=black]{--bg:#000;--s1:#0b0b0c;--s2:#131315;--s3:#1c1c1f}
 body[data-theme=midnight]{--bg:#050813;--s1:#0b1020;--s2:#121a30;--s3:#1a2542}
 body[data-theme=graphite]{--bg:#131315;--s1:#1b1b1f;--s2:#232328;--s3:#2d2d33}
-body[data-theme=light]{--bg:#f2f2f5;--s1:#fff;--s2:#f3f3f6;--s3:#e7e7ec;--line:#0000000f;--line2:#00000030;--text:#141417;--dim:#6b6b77;--hi:#ffffffcc;--sh:0 1px 2px #0001,0 14px 34px -20px #0004;color-scheme:light}
+body[data-theme=light]{--bg:#f6f7f9;--s1:#fff;--s2:#f1f3f6;--s3:#e5e8ee;--line:#1018280f;--line2:#10182833;--text:#101319;--txt:#101319;--dim:#646b78;--hi:#ffffffcc;--sh:0 1px 2px #1018280d,0 14px 34px -20px #10182844;color-scheme:light}
 body[data-density=compact]{--gap:10px;--pad:15px}body[data-density=roomy]{--gap:24px;--pad:30px}
 body[data-font=serif]{--font:Georgia,"Times New Roman",serif}body[data-font=mono]{--font:ui-monospace,"JetBrains Mono",Menlo,monospace}
 body[data-font=rounded]{--font:"SF Pro Rounded",Nunito,"Varela Round",system-ui,sans-serif}
@@ -215,7 +215,13 @@ body[data-view=studio] #rail [data-sec=studio]{display:none}
 @media(max-width:1020px){.work{flex-direction:column;overflow:auto}main{flex:none;overflow:visible}#rail{width:auto;overflow:visible;padding:0 30px 30px}}
 @media(max-width:860px){nav{overflow-x:auto}nav button.nv>span:not(.ic):not(.badge){display:none}nav button.nv{padding:0 8px}}
 .sech{margin:22px 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
-</style></head><body data-view="home" data-theme="dark"><div id="aurora"></div>
+body[data-theme=light] #aurora{display:none}
+body[data-theme=light] nav,body[data-theme=light] #navFab{background:#ffffffee;border-color:#10182822;box-shadow:0 12px 28px -14px #10182855;color:#101319}
+body[data-theme=light] nav button.on span{color:var(--acc)}body[data-theme=light] nav button+button::before{background:#10182818}
+body[data-theme=light] #navFab.on{background:var(--acc);color:#fff}
+body[data-theme=light] .card{box-shadow:0 1px 2px #1018280a}
+#themeBtn{width:36px;height:36px;min-height:36px;min-width:36px;flex:none;border-radius:50%;border:1px solid var(--line2);background:var(--s1);color:var(--txt,var(--text));display:grid;place-items:center;padding:0;cursor:pointer}#themeBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+</style></head><body data-view="home" data-theme="light"><div id="aurora"></div>
 <svg hidden>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
@@ -226,7 +232,7 @@ body[data-view=studio] #rail [data-sec=studio]{display:none}
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
 <symbol id="i-ring" viewBox="0 0 24 24"><path d="M8 5a9 9 0 000 14M16 5a9 9 0 010 14"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-get" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
-<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+<symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
 </svg>
 <div id="call"><div class="row"><div><div class="caps">Phone call</div><b id="callWho"></b></div><button data-call="silence">Silence</button><button class="pri" data-call="end">Decline</button></div></div>
 <div id="toast" role="status"></div><div id="over" hidden>Drop to send to your phone</div>
@@ -241,7 +247,7 @@ body[data-view=studio] #rail [data-sec=studio]{display:none}
 <div class="sp"></div>
 
 <button class="kq" id="kbtn"><span>Search</span><kbd>Ctrl K</kbd></button>
-<button class="nv gear" title="Settings" data-v="settings"><span class="ic"><svg class="i"><use href="#i-set"/></svg></span><span>Settings</span><span class="badge" id="fixbadge" hidden></span></button>
+<button id="themeBtn" title="Light / dark" aria-label="Light or dark"><svg class="i"><use href="#i-theme"/></svg></button><button class="nv gear" title="Settings" data-v="settings"><span class="ic"><svg class="i"><use href="#i-set"/></svg></span><span>Settings</span><span class="badge" id="fixbadge" hidden></span></button>
 </nav>
 <div class="work"><main>
 <div class="view on" id="v-home">
@@ -335,13 +341,13 @@ $$('.getcard').forEach(c=>c.append($('#t-get').content.cloneNode(true)));
 $$('.paircard').forEach(c=>c.append($('#t-pair').content.cloneNode(true)));
 
 // ---------- personalisation: every value lives in one object, saved on this computer
-const PZ_DEFAULT={theme:'dark',accent:'#ff3b47',bg:'flat',radius:14,card:'filled',fs:14,font:'sans',density:'normal',motion:'full',toast:'bottom',nav:'full',name:'',hello:true,
+const PZ_DEFAULT={theme:'light',accent:'#2457ff',bg:'flat',radius:14,card:'filled',fs:14,font:'sans',density:'normal',motion:'full',toast:'bottom',nav:'full',name:'',hello:true,
   secs:[['link',1],['connect',1],['actions',1],['sound',1],['studio',1]]};
 const SEC_NAMES={link:'Connection',connect:'Pair a phone (when none is paired)',actions:'Shortcuts',sound:'Computer sound',studio:'Microphone and camera'};
 const ACCENTS=['#ff3b47','#ff8a3d','#f5c542','#34d399','#2dd4bf','#4f8cff','#8b7cf6','#e879f9','#f472b6','#9ca3af'];
 let PZ;
-try{PZ=Object.assign({},PZ_DEFAULT,JSON.parse(localStorage.getItem('fylia.pz2')||'{}'))}catch(e){PZ=Object.assign({},PZ_DEFAULT)}
-const savePZ=()=>{try{localStorage.setItem('fylia.pz2',JSON.stringify(PZ))}catch(e){}};
+try{PZ=Object.assign({},PZ_DEFAULT,JSON.parse(localStorage.getItem('fylia.pz3')||'{}'))}catch(e){PZ=Object.assign({},PZ_DEFAULT)}
+const savePZ=()=>{try{localStorage.setItem('fylia.pz3',JSON.stringify(PZ))}catch(e){}};
 function ink(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#111':'#fff'}
 function applyPZ(){const b=document.body,r=document.documentElement.style;
   let th=PZ.theme;if(th==='auto')th=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
@@ -351,6 +357,7 @@ function applyPZ(){const b=document.body,r=document.documentElement.style;
   segs();
   greet()}
 matchMedia('(prefers-color-scheme: light)').addEventListener&&matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>PZ.theme==='auto'&&applyPZ());
+document.addEventListener('click',e=>{if(e.target.closest('#themeBtn')){try{PZ.theme=(document.body.dataset.theme==='light')?'dark':'light';savePZ();applyPZ();pzUI()}catch(e){}}});
 function pzUI(){
   $$('[data-pz]').forEach(g=>{const k=g.dataset.pz;[...g.children].forEach(b=>{b.classList.toggle('on',String(PZ[k])===b.dataset.v);b.onclick=()=>{PZ[k]=b.dataset.v;savePZ();applyPZ();pzUI()}})});
   const a=$('#accents');a.replaceChildren();ACCENTS.forEach(c=>{const b=el('button');b.style.background=c;b.title=c;b.classList.toggle('on',PZ.accent===c);b.onclick=()=>{PZ.accent=c;savePZ();applyPZ();pzUI()};a.append(b)});
@@ -529,7 +536,7 @@ function Orbit(cv,opt){
  opt=opt||{};const ctx=cv.getContext('2d');
  let W=0,H=0,dpr=1,P=[],parts=[],A={x:0,y:0},B={x:0,y:0},R=40,t=0,last=0,vis=true,run=false,raf=0,hot=false,lvl=0,lvlT=0,hov=0,grab=-1,energy=0,moved=0,pcol=0;
  const N=30,acc={aud:0,cam:0,mic:0,idleA:0,idleB:0},m={x:-999,y:-999,px:-999,py:-999},st={online:false,aud:false,fps:0,mic:0,bat:null};
- const K={aud:'#ff3b47',cam:'#5aa9ff',mic:'#34d399',file:'#ffffff',idle:'#8d8d99'};
+ const K={aud:'#ff3b47',cam:'#5aa9ff',mic:'#34d399',file:'#7b8190',idle:'#8d8d99'};
  let C={acc:'#ff3b47',text:'#f4f4f6',dim:'#8d8d99',ok:'#34d399',warn:'#fbbf24'};
  const reduce=()=>document.body.dataset.motion==='none';
  function colors(){const s=getComputedStyle(document.body),g=(k,d)=>s.getPropertyValue(k).trim()||d;C={acc:g('--acc',C.acc),text:g('--text',C.text),dim:g('--dim',C.dim),ok:g('--ok',C.ok),warn:g('--warn',C.warn)};K.aud=C.acc;K.mic=C.ok;K.idle=C.dim}

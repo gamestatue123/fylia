@@ -59,6 +59,9 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.13.0
+- New default look: clean light with a deep-blue accent (both apps). Light/dark switch button in the top bar; more themes (Black, Midnight, Graphite) and accent colours in Settings. Your old saved look is reset once.
+
 ## 0.12.3
 - Phone navigation restyled as a floating text pill with dividers, plus a round button for computer sound.
 
