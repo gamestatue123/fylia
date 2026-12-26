@@ -59,6 +59,14 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.15.0
+- Update: the phone shows an Update card when the computer has a newer version and fetches it from the computer; the computer shows a banner when the phone is newer.
+- Find my phone: ringing also reports the phone's last known place (new Location permission); the computer shows it with a map link.
+- Photo: take a picture and it goes straight to the computer. Hotspot: opens the phone's hotspot settings.
+- Finish-setup card on Home while permissions are off; clear message and dimmed tiles when the computer is not reachable.
+- Cards fade in as they scroll into view; opaque navigation pill.
+- Checked Home, Control and Settings on the phone in every theme.
+
 ## 0.14.1
 - Fixed unreadable text in the Black, Midnight and Graphite themes. Calmer, more minimal look: quieter hero glow, tinted (not solid) active tiles, no ring or custom cursor. Fylia logo back on the phone.
 

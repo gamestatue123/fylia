@@ -264,5 +264,21 @@ system.clip_get = lambda: polls.append(1)
 th.Thread(target=hub._watch_clipboard, daemon=True).start(); time.sleep(2.8)
 check(len(polls) == 1, "with no phone connected the clipboard watcher does no work at all")
 
+
+# ---- update request and phone location ----
+class _Sh:
+    apk = True
+    def start(self): return True
+    def info(self): return {"url": "http://10.0.0.2:47803/Fylia.apk"}
+hub.share = _Sh(); peer.sent.clear()
+hub.handle(peer, {"t": "update_req"}, b"")
+check(peer.sent and peer.sent[-1][0]["t"] == "update_url" and peer.sent[-1][0]["url"].endswith("Fylia.apk"), "phone can ask the computer for the update file")
+hub.share = _Sh(); hub.share.apk = None; peer.sent.clear()
+hub.handle(peer, {"t": "update_req"}, b"")
+check(peer.sent[-1][0]["url"] == "" and peer.sent[-1][0]["why"], "no update file gives a plain reason")
+hub.handle(peer, {"t": "loc", "lat": 12.5, "lon": 77.5, "acc": 30, "age": 5}, b"")
+check(hub.state.get("loc", {}).get("lat") == 12.5, "phone location is kept for Find my phone")
+hub.handle(peer, {"t": "loc", "lat": "x"}, b"")
+check(hub.state["loc"]["lat"] == 12.5, "a bad location message is ignored")
 print("ALL PASSED")
 import os; os._exit(0)

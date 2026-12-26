@@ -285,6 +285,10 @@ nav button.nv.on .ic,nav button.nv.act .ic{background:none!important;color:var(-
 .cur.hot svg{transform:scale(1.9)}.cur.hot svg polygon{fill:#fff}
 
 @media (hover:none){.cur{display:none}}
+
+html.rvon .rv{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+html.rvon .rv.in{opacity:1;transform:none}
+body[data-motion=none] .rv{opacity:1!important;transform:none!important;transition:none!important}
 </style></head><body data-view="home" data-theme="light"><div id="aurora"></div>
 <svg hidden>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></symbol>
@@ -317,6 +321,7 @@ nav button.nv.on .ic,nav button.nv.act .ic{background:none!important;color:var(-
 <div class="work"><main>
 <div class="view on" id="v-home">
 <div class="top"><div><p class="caps" id="hello">Welcome</p><h1 id="headline">Let's connect your phone</h1></div><div class="pill"><span class="dot"></span><span id="status">Waiting for phone</span></div></div>
+<div class="card hide" id="updBanner" style="display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:12px"><div><b>Your phone has a newer Fylia</b><small id="updTxt" style="display:block;color:var(--dim);margin-top:3px"></small></div></div>
 <div id="bento"><div id="homeSecs">
 <div class="sec" data-sec="link"><div class="card hero orbitcard"><svg class="ringsvg" viewBox="-100 -100 200 200" aria-hidden="true"><polygon class="h2" pathLength="1" points="0,-96 83,-48 83,48 0,96 -83,48 -83,-48"/><circle class="ar" pathLength="1" r="72"/></svg><canvas id="orbit" aria-label="Live link between this computer and your phone"></canvas>
 <div class="olegend"><span data-k="aud" style="--c:var(--acc)">Sound</span><span data-k="cam" style="--c:#5aa9ff">Camera</span><span data-k="mic" style="--c:var(--ok)">Microphone</span><span data-k="file" style="--c:var(--text)">Files</span></div>
@@ -341,7 +346,7 @@ nav button.nv.on .ic,nav button.nv.act .ic{background:none!important;color:var(-
 <div class="grid2"><div class="card" id="player"><h2>Now playing</h2><div class="wave" style="margin-top:12px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="mTitle">Nothing yet</b><p id="mArtist" class="dim" style="min-height:22px"></p>
 <div class="row" style="margin-top:10px"><button data-media="prev">Prev</button><button class="pri" data-media="playpause">Play / Pause</button><button data-media="next">Next</button></div></div>
 <div class="card"><h2>Message and call</h2><div class="stack" style="margin-top:10px"><input id="to" placeholder="Phone number" inputmode="tel"><textarea id="sms" rows="3" placeholder="SMS message"></textarea><div class="row"><button class="pri" id="sendSms">Send SMS</button><button id="dial">Call on phone</button></div></div></div></div>
-<div class="card"><div class="line"><div><b>Find my phone</b><small>Rings at full volume, even on silent.</small></div><button id="ring">Ring</button></div></div><h2 class="sech">Phone screen</h2><div class="card"><div class="row"><button class="pri" id="mirrorStart">Show phone screen</button><button id="mirrorStop">Stop</button><button id="mirrorFull">Fullscreen</button><span class="sub">Approve it on the phone first. View only.</span></div><div class="stage" id="mirrorBox"><canvas id="mirrorCv" width="16" height="9" hidden></canvas></div><div class="empty" id="noMirror">Your phone screen will appear here.</div></div></div>
+<div class="card"><div class="line"><div><b>Find my phone</b><small id="locTxt">Rings at full volume, even on silent.</small></div><button id="ring">Ring</button></div></div><h2 class="sech">Phone screen</h2><div class="card"><div class="row"><button class="pri" id="mirrorStart">Show phone screen</button><button id="mirrorStop">Stop</button><button id="mirrorFull">Fullscreen</button><span class="sub">Approve it on the phone first. View only.</span></div><div class="stage" id="mirrorBox"><canvas id="mirrorCv" width="16" height="9" hidden></canvas></div><div class="empty" id="noMirror">Your phone screen will appear here.</div></div></div>
 <div class="view" id="v-studio"><div class="top"><div><p class="caps">Studio</p><h1>Microphone and camera</h1></div></div>
 <div class="card"><h2>Microphone</h2><p class="sub">Appears as "Fylia Microphone" in any app.</p><div class="row" style="margin-top:12px"><button class="pri" id="micBtn">Use phone as microphone</button><div class="meter"><i id="meter"></i></div></div><p class="sub" id="micNote2" style="margin-top:8px"></p></div>
 <div class="card"><h2>Camera</h2><p class="sub">Appears as "Fylia Camera" while the phone camera is on. Open it in your call app after pressing start.</p>
@@ -559,6 +564,13 @@ addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#over').hidden=true});
 addEventListener('drop',e=>{e.preventDefault();$('#over').hidden=true;if(e.dataTransfer.files.length)send([...e.dataTransfer.files],[e.clientX,e.clientY])});
 $('#sendClip').onclick=()=>$('#text').value&&act('clip',{text:$('#text').value},'On your phone clipboard');
 $('#sendUrl').onclick=()=>/^https?:\/\//i.test($('#text').value.trim())?act('url',{url:$('#text').value.trim()}):toast('Enter a link starting with http');
+function vcmp(a,b){a=(a||'0').split('.').map(Number);b=(b||'0').split('.').map(Number);for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0}
+function updSync(){const d=(S.devices||[]).find(x=>x.online),u=$('#updBanner');if(!u)return;const nw=d&&d.version&&vcmp(d.version,S.version)>0;u.classList.toggle('hide',!nw);if(nw)$('#updTxt').textContent='Phone '+d.version+', this computer '+S.version+'. Install the newer computer app (fylia_'+d.version+'_all.deb) to match.'}
+setInterval(()=>{try{updSync()}catch(e){}},4000);
+function locSync(){const l=(S.state||{}).loc,e=$('#locTxt');if(!e)return;if(!l){e.textContent='Rings at full volume, even on silent.';return}
+ const m=Math.max(0,Math.round((Date.now()/1000-l.at)/60)),a=document.createElement('a');a.href='https://www.openstreetmap.org/?mlat='+l.lat+'&mlon='+l.lon+'#map=17/'+l.lat+'/'+l.lon;a.target='_blank';a.rel='noopener';a.textContent='Show on map';
+ e.textContent='Last seen '+(m<1?'just now':m+' min ago')+' (within '+l.acc+' m) \u00b7 ';e.append(a)}
+setInterval(()=>{try{locSync()}catch(e){}},5000);
 const ring=()=>act('ring',{},'Ringing'); $('#ring').onclick=ring; $('#tileRing').onclick=ring;
 $$('[data-media]').forEach(b=>b.onclick=()=>act('media_cmd',{cmd:b.dataset.media}));
 $$('[data-call]').forEach(b=>b.onclick=()=>act('call_action',{action:b.dataset.call}));
@@ -714,4 +726,9 @@ $('#viz').append(...Array.from({length:44},()=>el('i')));applyPZ();pzUI();load()
  var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;if(fine){var cur=document.getElementById('cur'),x=0,y=0,raf=0;document.documentElement.classList.add('fine');
   addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY;cur.classList.add('on');if(!raf)raf=requestAnimationFrame(function(){raf=0;cur.style.transform='translate('+x+'px,'+y+'px)'});cur.classList.toggle('hot',!!e.target.closest('button,a,[role=button],.card[onclick],label,.sw,summary'))},{passive:true});
   document.addEventListener('pointerleave',function(){cur.classList.remove('on')})}})();
+
+(function(){try{if(!('IntersectionObserver' in window)||document.body.dataset.motion==='none')return;var els=document.querySelectorAll('.card:not(.hero),[data-sec]>.g,.tile,.qa');
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08});
+ els.forEach(function(e,i){e.classList.add('rv');e.style.transitionDelay=Math.min(i%6,5)*45+'ms';io.observe(e)});
+ document.documentElement.classList.add('rvon');setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500)}catch(e){}})();
 </script></body></html>

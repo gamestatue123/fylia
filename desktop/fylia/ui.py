@@ -286,4 +286,5 @@ def make_server(hub, port=47800):
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.daemon_threads = True
     server.share = share
+    hub.share = share
     return server, f"http://127.0.0.1:{server.server_address[1]}/?k={token}"

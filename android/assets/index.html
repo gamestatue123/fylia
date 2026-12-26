@@ -196,7 +196,7 @@ nav button.on{background:none;color:#fff}nav button.on span{color:var(--acc)}nav
 #navFab{position:fixed;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:1px solid color-mix(in srgb,var(--acc) 35%,#ffffff14);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 40%,#14121f),#0f0e18);display:grid;place-items:center;z-index:5;padding:0;box-shadow:0 14px 30px -12px #000d;color:#fff}
 #navFab.on{background:var(--acc)}#navFab svg{width:24px;height:24px}
 body[data-theme=light] #aurora{display:none}
-body[data-theme=light] nav,body[data-theme=light] #navFab{background:#ffffffee;border-color:#10182822;box-shadow:0 12px 28px -14px #10182855;color:#101319}
+body[data-theme=light] nav,body[data-theme=light] #navFab{background:#fffffff7;border-color:#10182822;box-shadow:0 12px 28px -14px #10182855;color:#101319}
 body[data-theme=light] nav button.on span{color:var(--acc)}body[data-theme=light] nav button+button::before{background:#10182818}
 body[data-theme=light] #navFab.on{background:var(--acc);color:#fff}
 body[data-theme=light] .card{box-shadow:0 1px 2px #1018280a}
@@ -259,13 +259,21 @@ header{padding:2px 2px 0}
 .hero.orbitcard #sub{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#8e95a6}
 .hero.orbitcard #hello{font-family:var(--mono);font-size:.7rem!important;letter-spacing:.14em;text-transform:uppercase}
 #orbit{height:128px!important}
-nav{background:color-mix(in srgb,var(--bg) 90%,transparent)!important;border:1px solid var(--line2)!important;box-shadow:none!important;color:var(--text)}
+nav{background:color-mix(in srgb,var(--bg) 97%,transparent)!important;border:1px solid var(--line2)!important;box-shadow:none!important;color:var(--text)}
 nav button{font-weight:500!important}
 nav button.on::after{content:"";position:absolute;bottom:3px;left:50%;width:8px;height:9px;margin-left:-4px;background:var(--acc);clip-path:var(--hex)}
 nav button.on span{color:var(--text)!important}
 #navFab{background:var(--text)!important;color:var(--bg)!important;border:0!important;clip-path:none;border-radius:50%}#navFab.on{background:var(--c-aud)!important;color:#fff!important}
 #aucard{--g:var(--c-aud)}
 #aucard .livetag{font-family:var(--mono);letter-spacing:.08em}
+.note{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;margin-bottom:10px}.note p{margin:3px 0 0;font-size:13px;color:var(--dim)}.note button{flex:none;border-radius:999px;padding:0 16px;min-height:40px}
+.offbar{margin:0 0 12px;padding:12px 16px;border-radius:16px;border:1px dashed var(--line2);font:400 .76rem var(--mono);color:var(--dim)}
+body:not(.live) #homeSecs .tog,body:not(.live) #homeSecs .qa{opacity:.45}
+.quick{grid-template-columns:repeat(3,1fr)!important}
+
+html.rvon .rv{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+html.rvon .rv.in{opacity:1;transform:none}
+body[data-motion=none] .rv{opacity:1!important;transform:none!important;transition:none!important}
 </style></head><body><div id="aurora"></div>
 <svg class="hide">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></symbol>
@@ -297,6 +305,10 @@ nav button.on span{color:var(--text)!important}
 <div class="barline" id="bar"><i></i></div>
 
 <div class="paired" id="homeSecs">
+<div class="card note hide" id="setupCard"><div><b>Finish setup</b><p id="setupTxt"></p></div><button id="setupGo">Open</button></div>
+<div class="card note hide" id="updCard"><div><b>Update available</b><p id="updTxt"></p></div><button id="updGo" class="red">Update</button></div>
+<div class="offbar hide" id="offBar">Not connected. Open Fylia on your computer, on the same Wi-Fi.</div>
+
 <div data-sec="sound"><div class="card" id="aucard"><div class="viz" id="viz"></div><div class="livetag" id="auLive">Off</div><div class="row"><span class="ico"><svg class="i"><use href="#i-head"/></svg></span><div><b>Computer sound here</b><small id="auSub">Hear your computer through this phone and its headphones</small></div><button class="sw" id="auSw" aria-label="Computer sound on this phone"></button></div>
 <button class="more" id="auMoreBtn" aria-expanded="false">Options</button><div id="auMore" class="hide"><p class="dim" style="font-size:12.5px;margin:12px 0 6px">When both make sound</p><div class="seg" id="auSeg"><button data-prio="phone" class="on">Phone first</button><button data-prio="computer">Computer first</button><button data-prio="mix">Mix</button></div>
 <div id="cfBox" class="hide"><p class="dim" style="font-size:12.5px;margin:12px 0 6px">Your phone's own music while the computer plays</p><div class="seg" id="cfSeg"><button data-cf="duck" class="on">Lower volume</button><button data-cf="keep">Keep playing</button><button data-cf="pause">Pause</button></div></div>
@@ -309,9 +321,11 @@ nav button.on span{color:var(--text)!important}
 <div class="g" style="margin-top:9px"><button id="camFlip">Back camera</button><button id="camTurn">Rotate picture</button></div></div>
 <div data-sec="quick"><h2>Send to the computer</h2><div class="quick">
 <button class="qa" data-do="files"><svg class="i"><use href="#i-up"/></svg><b>Files</b></button>
+<button class="qa" data-do="photo"><svg class="i"><use href="#i-cam"/></svg><b>Photo</b></button>
 <button class="qa" data-do="clipboard"><svg class="i"><use href="#i-clip"/></svg><b>Clipboard</b></button>
 <button class="qa" id="qaShot"><svg class="i"><use href="#i-snap"/></svg><b>Screenshot</b></button>
 <button class="qa" id="qaLock"><svg class="i"><use href="#i-lock"/></svg><b>Lock</b></button>
+<button class="qa" data-do="hotspot"><svg class="i"><use href="#i-phone"/></svg><b>Hotspot</b></button>
 </div></div>
 <div data-sec="player"><h2>Playing on the computer</h2>
 <div class="card" id="player"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="mTitle" style="font-size:18px;font-weight:600">Nothing yet</div><p id="mArtist" class="dim" style="margin-bottom:10px;min-height:22px"></p>
@@ -377,6 +391,7 @@ nav button.on span{color:var(--text)!important}
 <div class="card">
 <div class="perm"><div>Notifications<p>Mirror, reply, and control music</p></div><button data-do="grantNotifications" data-perm="notifications">Allow</button></div>
 <div class="perm"><div>Calls<p>Show callers, silence, decline</p></div><button data-do="grantCalls" data-perm="calls">Allow</button></div>
+<div class="perm"><div>Location<p>Show where the phone was when you ring it</p></div><button data-do="grantLoc" data-perm="loc">Allow</button></div>
 <div class="perm"><div>SMS<p>Send texts typed on your computer</p></div><button data-do="grantSms" data-perm="sms">Allow</button></div>
 <div class="perm"><div>Do Not Disturb<p>Silence this phone on request</p></div><button data-do="grantDnd" data-perm="dnd">Allow</button></div>
 <div class="perm"><div>Stay connected<p>Stop battery saver closing Fylia</p></div><button data-do="battery">Open</button></div>
@@ -599,6 +614,8 @@ all('#cfSeg button').forEach(b=>b.onclick=()=>{CF=b.dataset.cf;try{localStorage.
 setTimeout(()=>{native('whilePc',{mode:CF});cfUI()},600);
 all('#auSeg button').forEach(b=>b.onclick=()=>{AU.priority=b.dataset.prio;try{localStorage.setItem('fylia.prio',AU.priority)}catch(e){};auUI();if(AU.on)auSend(true);else native('audioPriority',{mode:AU.priority})});
 
+function vcmp(a,b){a=(a||'0').split('.').map(Number);b=(b||'0').split('.').map(Number);for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0}
+$('#setupGo').onclick=()=>document.querySelector('nav [data-tab=setup]').click();$('#updGo').onclick=()=>native('update',{});
 window.fylia=m=>{
   if(m.t==='audio_active'){AU.playing=!!m.on;auUI();return}
   if(m.t==='audio_state'){const keep=AU.priority;AU={...AU,...m,priority:keep};auUI();if(m.problem)toast(m.problem);return}
@@ -616,6 +633,9 @@ window.fylia=m=>{
     $('#micBtn').classList.toggle('on',micOn);$('#micSub').textContent=micOn?'On':'Off';$('#camBtn').classList.toggle('on',camOn);$('#camSub').textContent=camOn?'On':'Off';
     $('#camFlip').textContent=front?'Front camera':'Back camera';
     mirroring=m.mirroring;$('#mirrorBtn').textContent=mirroring?'Stop sharing':'Share my screen';
+    {const left=['notifications','calls','sms','dnd','loc'].filter(k=>m[k]===false).length;$('#setupCard').classList.toggle('hide',!m.paired||!left);$('#setupTxt').textContent=left+(left===1?' permission is':' permissions are')+' still off, so some features will not work.';
+ const nw=m.hostVer&&m.ver&&vcmp(m.hostVer,m.ver)>0&&m.connected;$('#updCard').classList.toggle('hide',!nw);if(nw)$('#updTxt').textContent='Your computer has '+m.hostVer+', this phone '+m.ver+'.';
+ $('#offBar').classList.toggle('hide',!(m.paired&&!m.connected))}
     all('[data-perm]').forEach(b=>{const ok=m[b.dataset.perm];b.classList.toggle('ok',ok);b.textContent=ok?'On':'Allow'});
     if(!m.connected&&V.on)vClose();
   }else if(m.t==='actions'){acts=m.list||[];renderActs()
@@ -726,4 +746,9 @@ addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.
 (()=>{const stag=v=>all('#'+v+' .card').forEach((c,k)=>c.style.setProperty('--i',Math.min(k,8)));stag('home');new MutationObserver(ms=>ms.forEach(m=>{const t=m.target;if(t.classList&&t.classList.contains('view')&&t.classList.contains('on'))stag(t.id)})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']})})();
 
 $('#viz').append(...Array.from({length:40},()=>document.createElement('i')));auUI();native('audioPriority',{mode:AU.priority});applyPZ();pzUI();
+
+(function(){try{if(!('IntersectionObserver' in window)||document.body.dataset.motion==='none')return;var els=document.querySelectorAll('.card:not(.hero),[data-sec]>.g,.tile,.qa');
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08});
+ els.forEach(function(e,i){e.classList.add('rv');e.style.transitionDelay=Math.min(i%6,5)*45+'ms';io.observe(e)});
+ document.documentElement.classList.add('rvon');setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500)}catch(e){}})();
 </script></body></html>

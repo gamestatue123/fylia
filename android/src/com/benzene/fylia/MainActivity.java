@@ -22,6 +22,7 @@ import java.util.List;
 public class MainActivity extends Activity {
     private static final String SITE = "https://benzenedev.vercel.app";
     private static volatile MainActivity shown;
+    private java.io.File photoFile;
     private WebView web;
 
     @Override public void onCreate(Bundle state) {
@@ -86,7 +87,7 @@ public class MainActivity extends Activity {
                 "notifications", listeners != null && listeners.contains(a.getPackageName() + "/"),
                 "sms", a.granted("android.permission.SEND_SMS"), "calls", a.granted("android.permission.READ_PHONE_STATE"),
                 "mic", s != null && s.micOn(), "cam", s != null && s.camOn(), "front", s != null && s.camFront(),
-                "dnd", s != null && s.canSilence(), "micPerm", a.granted("android.permission.RECORD_AUDIO"), "camPerm", a.granted("android.permission.CAMERA")));
+                "dnd", s != null && s.canSilence(), "loc", a.granted("android.permission.ACCESS_FINE_LOCATION"), "micPerm", a.granted("android.permission.RECORD_AUDIO"), "camPerm", a.granted("android.permission.CAMERA")));
     }
 
     private boolean granted(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
@@ -138,11 +139,16 @@ public class MainActivity extends Activity {
                 : View.SYSTEM_UI_FLAG_VISIBLE);
     }
 
+    private void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_SHORT).show(); }
     private void openSite() { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SITE))); }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         MainService s = MainService.instance;
-        if (s == null || result != RESULT_OK || data == null) return;
+        if (s == null || result != RESULT_OK) return;
+        if (request == 3 && photoFile != null && photoFile.length() > 0) {
+            List<Uri> one = new ArrayList<Uri>(); one.add(Uri.fromFile(photoFile)); s.sendUris(this, one); return;
+        }
+        if (data == null) return;
         if (request == 1) s.startMirror(result, data);
         if (request == 2) {
             List<Uri> uris = new ArrayList<Uri>();
@@ -188,7 +194,20 @@ public class MainActivity extends Activity {
         } else if (t.equals("files")) {
             startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("*/*")
                     .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 2);
-        } else if (t.equals("mirrorStart")) askMirror();
+        } else if (t.equals("photo")) {
+            try {
+                java.io.File dir = getExternalCacheDir() != null ? getExternalCacheDir() : getCacheDir();
+                photoFile = new java.io.File(dir, "Photo-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(new java.util.Date()) + ".jpg");
+                startActivityForResult(new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+                        .putExtra(android.provider.MediaStore.EXTRA_OUTPUT, Uri.fromFile(photoFile)), 3);
+            } catch (Exception e) { toast("No camera app found"); }
+        } else if (t.equals("hotspot")) {
+            try { startActivity(new Intent().setClassName("com.android.settings", "com.android.settings.TetherSettings")); }
+            catch (Exception e) { startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS)); }
+        } else if (t.equals("update")) {
+            try { s.send(new JSONObject().put("t", "update_req")); } catch (Exception e) { toast("Not connected"); }
+        } else if (t.equals("grantLoc")) requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION"}, 6);
+        else if (t.equals("mirrorStart")) askMirror();
         else if (t.equals("mirrorStop")) s.stopMirror(true);
         else if (t.equals("site")) openSite();
         else if (t.equals("grantNotifications")) startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));

@@ -499,6 +499,19 @@ class Hub:
             self.state["battery"] = {"level": int(h["level"]), "charging": bool(h["charging"])}
             self.emit("state", self.state)
             self.life.on_battery(self.state["battery"])
+        elif t == "update_req":
+            sh = getattr(self, "share", None)
+            if sh is not None and sh.apk and sh.start():
+                peer.send({"t": "update_url", "url": sh.info()["url"]})
+            else:
+                peer.send({"t": "update_url", "url": "", "why": "This computer has no app file to share. Reinstall the computer app."})
+        elif t == "loc":
+            try:
+                self.state["loc"] = {"lat": float(h["lat"]), "lon": float(h["lon"]), "acc": int(h.get("acc", 0)),
+                                     "age": int(h.get("age", 0)), "at": time.time()}
+                self.emit("state", self.state)
+            except (KeyError, TypeError, ValueError):
+                pass
         elif t == "call":
             self._call(peer, str(h.get("state")), str(h.get("number", ""))[:40])
         elif t == "media":

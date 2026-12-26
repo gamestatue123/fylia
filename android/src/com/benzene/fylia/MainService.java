@@ -330,7 +330,12 @@ public class MainService extends Service {
             String scheme = String.valueOf(uri.getScheme()).toLowerCase(Locale.US);
             if (scheme.equals("http") || scheme.equals("https"))
                 alert(21, "Link from your computer", url, activity(new Intent(Intent.ACTION_VIEW, uri)));
-        } else if (t.equals("ring")) main.post(startRing);
+        } else if (t.equals("ring")) { main.post(startRing); sendLocation(); }
+        else if (t.equals("update_url")) {
+            final String u = h.optString("url");
+            if (u.length() == 0) { toast(h.optString("why", "No update file on the computer")); }
+            else main.post(new Runnable() { public void run() { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { } } });
+        }
         else if (t.equals("call_action")) callAction(h.getString("action"));
         else if (t.equals("media_cmd")) mediaCommand(h.getString("cmd"));
         else if (t.equals("media")) { pcMedia = h; MainActivity.push(h); }
@@ -598,6 +603,22 @@ public class MainService extends Service {
     }
 
     // ---------- find my phone ----------
+    /** Last known place, sent with a ring so the computer can show where the phone was. */
+    void sendLocation() {
+        try {
+            if (checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+            android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+            android.location.Location best = null;
+            for (String p : lm.getProviders(true)) {
+                android.location.Location l = lm.getLastKnownLocation(p);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            }
+            if (best == null) return;
+            send(new JSONObject().put("t", "loc").put("lat", best.getLatitude()).put("lon", best.getLongitude())
+                    .put("acc", (int) best.getAccuracy()).put("age", (System.currentTimeMillis() - best.getTime()) / 1000));
+        } catch (Exception e) { }
+    }
+
     private final Runnable startRing = new Runnable() { public void run() {
         stopRing.run();
         Uri tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
