@@ -306,6 +306,7 @@ body[data-motion=none] .rv{opacity:1!important;transform:none!important;transiti
 
 <div class="paired" id="homeSecs">
 <div class="card note hide" id="setupCard"><div><b>Finish setup</b><p id="setupTxt"></p></div><button id="setupGo">Open</button></div>
+<div class="card note hide" id="netUpd"><div><b id="netUpdT">Update available</b><p id="netUpdS"></p></div><button id="netUpdGo" class="red">Install</button></div>
 <div class="card note hide" id="updCard"><div><b>Update available</b><p id="updTxt"></p></div><button id="updGo" class="red">Update</button></div>
 <div class="offbar hide" id="offBar">Not connected. Open Fylia on your computer, on the same Wi-Fi.</div>
 
@@ -385,6 +386,8 @@ body[data-motion=none] .rv{opacity:1!important;transform:none!important;transiti
 <div class="setrow"><div class="top"><div><b>Say hello by time of day</b></div><button class="sw" data-pzbool="hello"></button></div></div></div>
 </div>
 <div class="st" id="st-access">
+<h2>Updates</h2><div class="card"><p class="dim" style="font-size:12.5px;margin:0 0 8px">Download new versions of Fylia</p><div class="seg" id="umSeg"><button data-um="off">Off</button><button data-um="wifi" class="on">Wi-Fi only</button><button data-um="any">Any network</button></div>
+<div class="line" style="margin-top:12px"><div><b id="umTitle">Up to date</b><p id="umSub" class="dim" style="margin:3px 0 0;font-size:12.5px"></p></div><button id="umCheck">Check now</button></div></div>
 <h2>About</h2>
 <div class="card"><div class="perm"><div>Phone app<p id="aboutPhone">-</p></div></div><div class="perm"><div>Computer app<p id="aboutPc">Not connected yet</p></div></div><div class="perm"><div>Status<p id="aboutOk">-</p></div></div></div>
 <h2>Permissions</h2>
@@ -616,7 +619,17 @@ all('#auSeg button').forEach(b=>b.onclick=()=>{AU.priority=b.dataset.prio;try{lo
 
 function vcmp(a,b){a=(a||'0').split('.').map(Number);b=(b||'0').split('.').map(Number);for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0}
 $('#setupGo').onclick=()=>document.querySelector('nav [data-tab=setup]').click();$('#updGo').onclick=()=>native('update',{});
+let UPD={};
+function updUI(){const u=UPD,nw=!!u.version;
+ all('#umSeg button').forEach(b=>b.classList.toggle('on',b.dataset.um===u.mode));segs();
+ $('#umTitle').textContent=u.busy==='checking'?'Checking...':u.busy==='downloading'?'Downloading...':u.busy==='installing'?'Opening installer...':nw?'Version '+u.version+' is available':'Up to date';
+ $('#umSub').textContent=u.error||(nw?(u.notes||''):(u.checked?'Checked '+new Date(u.checked*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'Not checked yet'));
+ const c=$('#netUpd');c.classList.toggle('hide',!nw);if(nw){$('#netUpdT').textContent='Fylia '+u.version+' is ready';$('#netUpdS').textContent=(u.notes||'Tap Install, then confirm.')+(u.size?' ('+Math.round(u.size/1048576)+' MB)':'');$('#netUpdGo').disabled=!!u.busy;$('#netUpdGo').textContent=u.ready?'Install':'Download'}}
+all('#umSeg button').forEach(b=>b.onclick=()=>native('updMode',{mode:b.dataset.um}));
+$('#umCheck').onclick=()=>native('updCheck',{});$('#netUpdGo').onclick=()=>native('updInstall',{});
+setTimeout(()=>native('updState',{}),700);
 window.fylia=m=>{
+  if(m.t==='upd'){UPD=m;updUI();return}
   if(m.t==='audio_active'){AU.playing=!!m.on;auUI();return}
   if(m.t==='audio_state'){const keep=AU.priority;AU={...AU,...m,priority:keep};auUI();if(m.problem)toast(m.problem);return}
   if(m.t==='state'){

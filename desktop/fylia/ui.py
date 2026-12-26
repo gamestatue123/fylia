@@ -218,6 +218,20 @@ def make_server(hub, port=47800):
                 if not on:
                     hub.studio.stop(kind)
                 ok = not err
+            elif action == "update_mode":
+                ok = hub.updater.set_mode(str(data.get("mode")))
+            elif action == "update_check":
+                threading.Thread(target=lambda: hub.updater.check(True), daemon=True).start()
+                ok = True
+            elif action == "update_download":
+                threading.Thread(target=hub.updater.download_now, daemon=True).start()
+                ok = True
+            elif action == "update_install":
+                def go():
+                    why = hub.updater.install()
+                    hub.emit("toast", why or "Update installed. Restart Fylia to use it.")
+                threading.Thread(target=go, daemon=True).start()
+                ok = True
             elif action == "handover_set":
                 hub.handover.set_enabled(bool(data.get("on")))
                 ok = True

@@ -138,6 +138,8 @@ class Hub:
         self.studio, self.masterkey, self.handover = Studio(self), Masterkey(self), Handover(self)
         self.audio = AudioBridge(self)
         self.life = Life(self)
+        from .updater import Updater
+        self.updater = Updater(self)
         self.on_quit = None
         self.phone_audio = False
         self.screen_quality = (1280, 55)
@@ -242,7 +244,7 @@ class Hub:
                 "history": list(self.history), "capabilities": system.capabilities(),
                 "downloads": str(self.downloads), "outbox": str(self.outbox),
                 "studio": self.studio.snapshot(), "headphones": self.handover.status(), "audio": self.audio.status(), "actions_file": str(self.masterkey.path),
-                "os": system.OS, "osName": system.friendly_os(), "version": __version__, "life": self.life.snapshot(),
+                "os": system.OS, "osName": system.friendly_os(), "version": __version__, "life": self.life.snapshot(), "update": self.updater.snapshot(),
                 "screen": SCREEN.status()}
 
     def forget(self, device_id):

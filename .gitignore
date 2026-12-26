@@ -2,3 +2,5 @@ android/out/
 android/fylia.keystore
 __pycache__/
 packaging/out/
+release/fylia-update.key
+release/dist/

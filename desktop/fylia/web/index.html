@@ -381,6 +381,9 @@ body[data-motion=none] .rv{opacity:1!important;transform:none!important;transiti
 <div class="card"><h2>Health</h2><div id="health" style="margin-top:8px"></div><div class="row" style="margin-top:12px"><button class="pri" id="fixAll">Set up everything</button><button id="recheck">Check again</button><button id="copyDiag">Copy report</button></div><p class="sub" id="fixNote" style="margin-top:8px"></p></div>
 <div class="card" id="cmdCard" hidden><h2>Prefer the terminal?</h2><pre class="cmd" id="cmdText"></pre></div>
 <div class="card"><h2>Your settings</h2><div class="row" style="margin-top:8px"><button id="pzExport">Copy settings</button><button id="pzImport">Paste settings</button><button id="pzReset">Reset to default</button></div></div>
+<div class="card" id="updCard"><h2>Updates</h2>
+<div class="line" style="margin-top:8px"><div><b>Automatic updates</b><small>Fylia looks twice a day. Only files signed by Fylia are accepted.</small></div><div class="seg" id="updSeg"><button data-um="off">Off</button><button data-um="check">Tell me</button><button data-um="download">Download</button></div></div>
+<div class="line"><div><b id="updTitle">Up to date</b><small id="updSub"></small></div><div class="row"><button id="updCheck">Check now</button><button class="pri" id="updInstall" hidden>Install</button></div></div></div>
 <div class="card"><h2>About</h2>
 <div class="line" style="margin-top:8px"><div><b>Computer app</b><small id="ver"></small></div></div>
 <div class="line"><div><b>Phone app</b><small id="verPhone">No phone connected</small></div></div>
@@ -565,6 +568,16 @@ addEventListener('drop',e=>{e.preventDefault();$('#over').hidden=true;if(e.dataT
 $('#sendClip').onclick=()=>$('#text').value&&act('clip',{text:$('#text').value},'On your phone clipboard');
 $('#sendUrl').onclick=()=>/^https?:\/\//i.test($('#text').value.trim())?act('url',{url:$('#text').value.trim()}):toast('Enter a link starting with http');
 function vcmp(a,b){a=(a||'0').split('.').map(Number);b=(b||'0').split('.').map(Number);for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0}
+
+function updCardSync(){const u=(S&&S.update)||null;if(!u||!$('#updTitle'))return;
+ $$('#updSeg button').forEach(b=>b.classList.toggle('on',b.dataset.um===u.mode));segs();
+ const nw=!!u.version;$('#updTitle').textContent=u.busy==='checking'?'Checking...':u.busy==='downloading'?'Downloading...':nw?('Version '+u.version+' is available'):'Up to date';
+ $('#updSub').textContent=u.error||(nw?(u.notes||'')+(u.ready?' Downloaded and checked.':''):'You have '+u.current+(u.checked?'. Checked '+new Date(u.checked*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''));
+ const b=$('#updInstall');b.hidden=!nw;b.textContent=u.ready?'Install':'Download';b.disabled=!!u.busy}
+$$('#updSeg button').forEach(b=>b.onclick=()=>act('update_mode',{mode:b.dataset.um}));
+$('#updCheck').onclick=()=>act('update_check',{},'Checking');
+$('#updInstall').onclick=()=>{const u=S.update||{};act(u.ready?'update_install':'update_download',{},u.ready?'Installing, enter your password if asked':'Downloading')};
+setInterval(()=>{try{updCardSync()}catch(e){}},1500);
 function updSync(){const d=(S.devices||[]).find(x=>x.online),u=$('#updBanner');if(!u)return;const nw=d&&d.version&&vcmp(d.version,S.version)>0;u.classList.toggle('hide',!nw);if(nw)$('#updTxt').textContent='Phone '+d.version+', this computer '+S.version+'. Install the newer computer app (fylia_'+d.version+'_all.deb) to match.'}
 setInterval(()=>{try{updSync()}catch(e){}},4000);
 function locSync(){const l=(S.state||{}).loc,e=$('#locTxt');if(!e)return;if(!l){e.textContent='Rings at full volume, even on silent.';return}

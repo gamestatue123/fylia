@@ -196,6 +196,7 @@ public class MainActivity extends Activity {
                     .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 2);
         } else if (t.equals("photo")) {
             try {
+                android.os.StrictMode.setVmPolicy(new android.os.StrictMode.VmPolicy.Builder().build());   // the camera app writes to a plain file path
                 java.io.File dir = getExternalCacheDir() != null ? getExternalCacheDir() : getCacheDir();
                 photoFile = new java.io.File(dir, "Photo-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(new java.util.Date()) + ".jpg");
                 startActivityForResult(new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
@@ -206,7 +207,11 @@ public class MainActivity extends Activity {
             catch (Exception e) { startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS)); }
         } else if (t.equals("update")) {
             try { s.send(new JSONObject().put("t", "update_req")); } catch (Exception e) { toast("Not connected"); }
-        } else if (t.equals("grantLoc")) requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION"}, 6);
+        } else if (t.equals("updMode")) s.updater.setMode(c.optString("mode", "wifi"));
+        else if (t.equals("updCheck")) s.updater.check(true);
+        else if (t.equals("updInstall")) s.updater.installNow();
+        else if (t.equals("updState")) s.updater.push();
+        else if (t.equals("grantLoc")) requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION"}, 6);
         else if (t.equals("mirrorStart")) askMirror();
         else if (t.equals("mirrorStop")) s.stopMirror(true);
         else if (t.equals("site")) openSite();

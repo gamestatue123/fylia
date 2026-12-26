@@ -59,6 +59,10 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.16.0
+- Updates from the internet. Phone: Settings -> Updates (Off, Wi-Fi only, Any network), downloads in the background on the allowed network, checks the file, then Android asks you to confirm the install. Computer: Settings -> System -> Updates (Off, Tell me, Download), installs with the system password prompt.
+- Every update list is signed; both apps only accept files signed with Fylia's key. tools/release.py makes a signed release folder.
+
 ## 0.15.0
 - Update: the phone shows an Update card when the computer has a newer version and fetches it from the computer; the computer shows a banner when the phone is newer.
 - Find my phone: ringing also reports the phone's last known place (new Location permission); the computer shows it with a map link.

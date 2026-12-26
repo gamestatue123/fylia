@@ -231,6 +231,7 @@ def main(argv=None):
     hub = Hub()
     server, url = make_server(hub)
     hub.start()
+    hub.updater.loop()
     print(f"Fylia is running. Dashboard: {url}", flush=True)
     if not args.background:
         from .window import open_window

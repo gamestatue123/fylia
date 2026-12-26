@@ -89,6 +89,8 @@ public class MainService extends Service {
         if (!prefs.contains("id")) prefs.edit().putString("id", UUID.randomUUID().toString()).apply();
         instance = this;
         Link.app = version();
+        updater = new Updater(this, prefs);
+        main.postDelayed(updLoop, 45000);
         foreground("Looking for your computer");
         ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).addPrimaryClipChangedListener(clipWatch);
         registerReceiver(batteryWatch, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
@@ -902,6 +904,8 @@ public class MainService extends Service {
         if (audioOut != null) audioOut.stop();
         if (!m.equals("pause")) resumePhoneMedia();
     }
+    Updater updater;
+    private final Runnable updLoop = new Runnable() { public void run() { updater.check(false); main.postDelayed(this, Updater.EVERY); } };
     String audioMode() { return prefs.getString("audioMode", "phone"); }
     void setAudioMode(String mode) {
         if (!mode.equals("phone") && !mode.equals("computer") && !mode.equals("mix")) mode = "phone";
