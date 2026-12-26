@@ -59,6 +59,9 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.12.2
+- Phone bottom navigation now spreads its three tabs across the full bar.
+
 ## 0.12.1
 - Computer actions on the phone fill every row (two per row, an odd last one is full width).
 
