@@ -59,6 +59,9 @@ Found by running the screen-share helper against a real Ubuntu 24.04 GNOME Wayla
 
 # Fylia 0.5.0
 
+## 0.14.1
+- Fixed unreadable text in the Black, Midnight and Graphite themes. Calmer, more minimal look: quieter hero glow, tinted (not solid) active tiles, no ring or custom cursor. Fylia logo back on the phone.
+
 ## 0.14.0
 - Redesigned to match the Benzene Studios website: Bricolage Grotesque headlines, Inter Tight text, JetBrains Mono labels, hexagon motif (logo, status dots, nodes, icons, navigation marker), pill buttons with hairlines, a dark glowing scene for the connection hero with a drawn ring, per-feature colours (sound blue, camera pink, microphone orange, files violet), line-in title animation. PC adds the 01 / 05 counter and the hexagon cursor.
 - Fonts are bundled; nothing is downloaded.

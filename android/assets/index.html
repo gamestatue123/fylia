@@ -209,6 +209,9 @@ body[data-theme=light] .card{box-shadow:0 1px 2px #1018280a}
 :root{--c-aud:#2b59ff;--c-cam:#ff2e7e;--c-mic:#ff7a00;--c-file:#7a4dff;--acc:#2b59ff;--acc-ink:#fff;--serif:'Bricolage Grotesque','Inter Tight',system-ui,sans-serif;--sans:'Inter Tight',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--font:var(--sans);--hex:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);--ease:cubic-bezier(.2,.8,.2,1)}
 body,body[data-theme=light],body[data-theme=auto]{--bg:#f3f4f7;--s1:#fbfbfd;--s2:#eceef3;--s3:#e1e4ec;--line:#0b0d121f;--line2:#0b0d1238;--text:#0b0d12;--txt:#0b0d12;--dim:#667085;--fill:#0b0d120d;--hi:#ffffffcc;--sh:none;color-scheme:light}
 body[data-theme=dark]{--bg:#0b0d12;--s1:#11141b;--s2:#181c25;--s3:#212631;--line:#f3f4f71f;--line2:#f3f4f73a;--text:#f3f4f7;--txt:#f3f4f7;--dim:#8e95a6;--fill:#f3f4f710;--hi:#ffffff10;color-scheme:dark}
+body[data-theme=black]{--bg:#000;--s1:#0a0a0c;--s2:#121214;--s3:#1b1b1f;--line:#ffffff1f;--line2:#ffffff3a;--text:#f3f4f7;--txt:#f3f4f7;--dim:#8e95a6;--fill:#ffffff10;--hi:#ffffff10;color-scheme:dark}
+body[data-theme=midnight]{--bg:#060914;--s1:#0c1120;--s2:#131a2e;--s3:#1c2540;--line:#ffffff1f;--line2:#ffffff3a;--text:#eef1fb;--txt:#eef1fb;--dim:#8d97b3;--fill:#ffffff10;--hi:#ffffff10;color-scheme:dark}
+body[data-theme=graphite]{--bg:#141416;--s1:#1c1c1f;--s2:#242428;--s3:#2e2e33;--line:#ffffff1f;--line2:#ffffff3a;--text:#f1f1f3;--txt:#f1f1f3;--dim:#9a9aa5;--fill:#ffffff10;--hi:#ffffff10;color-scheme:dark}
 body{font-family:var(--sans);background:var(--bg);color:var(--text,var(--txt))}
 #aurora,body::after{display:none!important}
 h1,#title,.top h1{font-family:var(--serif);font-weight:700;letter-spacing:-.03em;line-height:.96;font-variation-settings:'opsz' 96}
@@ -217,7 +220,7 @@ h2,.caps,.sech,.olegend,.ohint,.kq kbd,.badge{font-family:var(--mono)!important;
 .pill{background:var(--fill);border:1px solid var(--line);border-radius:999px;box-shadow:none;font-family:var(--mono);font-size:.72rem;letter-spacing:.04em}
 .dot{border-radius:0!important;clip-path:var(--hex);width:9px!important;height:10px!important}
 .dot::after{display:none!important}
-.ico{border-radius:0!important;clip-path:var(--hex);width:46px!important;height:50px!important;background:color-mix(in srgb,var(--g,var(--acc)) 16%,transparent)!important;color:var(--g,var(--acc))!important}
+.ico{border-radius:0!important;width:42px!important;height:42px!important;border-radius:13px!important;background:color-mix(in srgb,var(--g,var(--acc)) 16%,transparent)!important;color:var(--g,var(--acc))!important}
 button,input,textarea{font-family:var(--sans)}
 .g button,.wide,.seg,.seg button,button.pri,button.red,.kq,#themeBtn{border-radius:999px!important}
 .g button,.wide,.row>button,.line>button,button.pri,.kq{background:var(--fill);border:1px solid var(--line);color:var(--text,var(--txt));box-shadow:none;transition:background .25s,color .25s,border-color .25s,transform .2s}
@@ -231,24 +234,24 @@ button.red:active,button.pri:active{background:var(--acc)!important;color:#fff!i
 .tog{border-radius:22px!important;background:var(--s1);border:1px solid var(--line);box-shadow:none;transition:background .35s var(--ease),color .35s,transform .25s var(--ease)}
 .tog:active{transform:scale(.97)}
 .tog small{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;color:var(--dim)}
-.tog.on{background:var(--g,var(--acc));border-color:transparent;color:#fff}.tog.on small{color:#ffffffcc}.tog.on svg{color:#fff!important}
+.tog.on{background:color-mix(in srgb,var(--g,var(--acc)) 13%,var(--s1));border-color:var(--g,var(--acc))}.tog.on svg{color:var(--g,var(--acc))!important}.tog.on small{color:var(--g,var(--acc))}
 #micBtn{--g:var(--c-mic)}#camBtn{--g:var(--c-cam)}#tileScreen{--g:var(--c-aud)}#tileMirror{--g:var(--c-file)}
 .qa{border-radius:20px!important;background:var(--s1);border:1px solid var(--line);box-shadow:none}.qa b{font-weight:500}
 .qa .i{color:var(--c-file)}
-.hero.orbitcard{--g:var(--c-aud);position:relative;overflow:hidden!important;color:#f3f4f7;border:0!important;border-radius:36px!important;display:block;background:radial-gradient(60% 70% at 72% 40%,color-mix(in oklab,var(--c-aud) 34%,transparent),transparent 72%),radial-gradient(45% 55% at 0% 100%,color-mix(in oklab,var(--c-cam) 22%,transparent),transparent 70%),#0b0d12!important;--text:#f3f4f7;--txt:#f3f4f7;--s1:#11141b;--dim:#8e95a6;--line:#f3f4f71f}
+.hero.orbitcard{--g:var(--c-aud);position:relative;overflow:hidden!important;color:#f3f4f7;border:0!important;border-radius:36px!important;display:block;background:radial-gradient(60% 80% at 75% 45%,color-mix(in oklab,var(--c-aud) 18%,transparent),transparent 72%),#0b0d12!important;--text:#f3f4f7;--txt:#f3f4f7;--s1:#11141b;--dim:#8e95a6;--line:#f3f4f71f}
 .hero.orbitcard .dim,.hero.orbitcard small{color:#8e95a6}
-.ringsvg{position:absolute;left:50%;top:50%;width:min(120%,46rem);aspect-ratio:1;translate:-50% -50%;pointer-events:none;overflow:visible;opacity:.9}
+.ringsvg{display:none;position:absolute;left:50%;top:50%;width:min(120%,46rem);aspect-ratio:1;translate:-50% -50%;pointer-events:none;overflow:visible;opacity:.9}
 .ringsvg .h2{fill:none;stroke:#f3f4f74d;stroke-width:.6;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.8s .4s cubic-bezier(.6,0,.2,1) forwards}
 .ringsvg .ar{fill:none;stroke:#f3f4f738;stroke-width:.5;stroke-dasharray:1.2 3.4;opacity:0;animation:fadein 1.6s 1.4s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}@keyframes fadein{to{opacity:1}}
 @keyframes up{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}
-.view.on h1,.view.on #title{animation:up 1.1s var(--ease) both}
+.view.on h1,.view.on #title{animation:up .8s var(--ease) both}
 body[data-motion=none] .ringsvg *,body[data-motion=none] .view.on h1{animation:none!important;stroke-dashoffset:0;opacity:1}
 .hexi{display:inline-block;width:.6em;height:.68em;background:var(--acc);clip-path:var(--hex);margin-right:.5em;vertical-align:.02em}
 
 header{padding:2px 2px 0}
 .word{font:700 1.15rem var(--serif)!important;letter-spacing:-.01em!important;text-transform:none!important;display:flex;align-items:center;gap:9px}
-.word::before{content:"";width:22px;height:25px;background:var(--text);clip-path:var(--hex);-webkit-mask:none}
+.word svg{width:26px;height:26px;color:var(--text)}
 .word small{font:400 .68rem var(--mono)!important;letter-spacing:.06em!important;opacity:.6}
 #themeBtn{background:var(--fill);border:1px solid var(--line)}
 .hero.orbitcard{padding:20px 18px 22px;text-align:left}
@@ -287,7 +290,7 @@ nav button.on span{color:var(--text)!important}
 <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol><symbol id="i-rot" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-3-6.200M20 4v5h-5"/></symbol>
 <symbol id="i-rc" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v7M12 10h6"/></symbol>
 </svg>
-<header style="gap:8px"><div class="word" style="margin-right:auto">Fylia <small id="vtag" style="font-size:11px;opacity:.55;letter-spacing:.04em;font-weight:500"></small></div><button id="themeBtn" aria-label="Switch light or dark"><svg class="i"><use href="#i-theme"/></svg></button><div class="pill"><span class="dot"></span><span id="tag">Offline</span></div></header>
+<header style="gap:8px"><div class="word" style="margin-right:auto"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 1h37v37l-9 9H1V10z" fill="none" stroke="currentColor" stroke-opacity=".5"/><path d="M16 36V13h18M16 24h12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="34" cy="13" r="4" fill="var(--acc)"/></svg>Fylia <small id="vtag" style="font-size:11px;opacity:.55;letter-spacing:.04em;font-weight:500"></small></div><button id="themeBtn" aria-label="Switch light or dark"><svg class="i"><use href="#i-theme"/></svg></button><div class="pill"><span class="dot"></span><span id="tag">Offline</span></div></header>
 
 <div class="view on" id="home">
 <div class="card hero orbitcard"><svg class="ringsvg" viewBox="-100 -100 200 200" aria-hidden="true"><polygon class="h2" pathLength="1" points="0,-96 83,-48 83,48 0,96 -83,48 -83,-48"/><circle class="ar" pathLength="1" r="72"/></svg><canvas id="orbit" aria-label="Live link between this phone and your computer"></canvas><p class="dim" id="hello" style="font-size:13px"></p><h1 id="title">Meet your computer</h1><p class="dim" id="sub">Two minutes to set up</p><div class="stats linked" id="mkStats"></div><div class="olegend linked"><span data-k="aud" style="--c:var(--acc)">Sound</span><span data-k="cam" style="--c:#5aa9ff">Camera</span><span data-k="mic" style="--c:var(--green)">Microphone</span><span data-k="file" style="--c:var(--txt,#fff)">Files</span></div></div>
